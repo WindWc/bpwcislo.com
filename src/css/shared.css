@@ -1096,6 +1096,16 @@ section {
   }
 }
 
+.project-gallery--tall .project-slide {
+  aspect-ratio: 1 / 1;
+}
+
+@media (min-width: 768px) {
+  .project-gallery--tall .project-slide {
+    flex: 0 0 min(49vw, 551px);
+  }
+}
+
 .project-slide:hover {
   transform: scale(1.01);
 }
