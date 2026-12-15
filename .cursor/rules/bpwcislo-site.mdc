@@ -83,11 +83,19 @@ Apple-inspired minimalism. Clean, spacious, confident. Every element earns its p
 - **Gallery**: 4 slides (3 images + 1 placeholder for post-launch screens)
 - **Launch**: April 20, 2026
 
+### AMS Dispatch
+- **Card style**: Light
+- **Team**: Design, UX & PM: BPWcislo · Engineering: Field Form Function
+- **Stack**: React, TypeScript, Supabase
+- **Key stats**: 39 tabs → 1 platform, 23,000+ jobs migrated, 172 → 17 statuses, 5 workflows, 30+ screens, whole team live
+- **Gallery**: 14 slides (5 lifestyle composites as JPG + 9 UI screenshots as PNG)
+- **Data note**: all client, staff and vendor names in the screenshots are fictional; only the AMS owl logo and AMS's own domain are real
+
 ## Stat Pills
 Centered flex layout below project descriptions. Base style for light cards, `--accent` variant for highlighted pills. Dark cards get inverted colors via `.project-card--dark .stat-pill`.
 
 ## Expandable Sections
-`<details class="project-expand">` with `<summary>More about this project</summary>` pattern. Used on all four portfolio projects and the About "Agency Years" section.
+`<details class="project-expand">` with `<summary>More about this project</summary>` pattern. Used on all five portfolio projects and the About "Agency Years" section.
 
 ## FlowForm (Contact Funnel)
 

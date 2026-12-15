@@ -111,6 +111,14 @@ description: "Operational leverage for organizations ready to scale. Custom apps
       "keywords": ["lending app", "React Native", "Supabase", "peer lending", "mobile app"]
     },
     {
+      "@type": "CreativeWork",
+      "name": "AMS Dispatch",
+      "description": "Operations platform for a national facilities maintenance company, replacing a 39-tab spreadsheet. Config-driven workflows, SLA clocks, billing gates, a no-login vendor phone app, and a branded proposal builder. 23,000+ historical jobs migrated. Built on React, TypeScript, and Supabase.",
+      "url": "https://bpwcislo.com/#work",
+      "creator": { "@id": "https://bpwcislo.com/#person" },
+      "keywords": ["field service management", "dispatch software", "facilities maintenance", "workflow engine", "vendor portal", "React", "TypeScript", "Supabase"]
+    },
+    {
       "@type": "Review",
       "itemReviewed": { "@id": "https://bpwcislo.com/#service" },
       "author": { "@type": "Person", "name": "Ryan Nedza", "jobTitle": "Owner, Associated Restaurant Services" },
@@ -475,6 +483,85 @@ description: "Operational leverage for organizations ready to scale. Custom apps
       </div>
       <div class="project-gallery-nav">
         <p class="project-team">Design &amp; Dev: <strong>Pixouls</strong> · Brand: <strong>Creative Like</strong> · Copy &amp; PM: <strong>BPWcislo</strong></p>
+        <div class="gallery-arrows">
+          <button class="gallery-arrow gallery-prev" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+          <button class="gallery-arrow gallery-next" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- ═══ AMS Dispatch — paste into src/index.njk directly after the SoBo card (keeps the light/dark alternation) ═══ -->
+  <div class="project-card">
+    <div class="project-content">
+      <span class="project-tag">Field Operations Platform</span>
+      <h3>AMS Dispatch</h3>
+      <p>The operating system for a <strong>national facilities maintenance company</strong>: the crew that gets the call when a restaurant's walk-in dies at 6am or a storefront window cracks overnight. The whole business used to live in a <strong>39-tab spreadsheet</strong> and a Dropbox folder. Now every job moves from first call to <strong>paid &amp; closed</strong> in one place. Account managers dispatch from a live queue, vendors work jobs from a <strong>no-login phone link</strong>, and nothing gets billed without the photo and the price to back it up. Designed UX-first, then built on React, TypeScript, and Supabase. Fifty thousand rows, finally somewhere better to live.</p>
+      <div class="stat-pills">
+        <span class="stat-pill stat-pill--accent"><strong>39</strong> spreadsheet tabs → <strong>1</strong> platform</span>
+        <span class="stat-pill"><strong>23,000+</strong> historical jobs migrated</span>
+        <span class="stat-pill"><strong>172</strong> ad-hoc statuses → <strong>17</strong></span>
+        <span class="stat-pill"><strong>5</strong> config-driven workflows</span>
+        <span class="stat-pill"><strong>30+</strong> screens + a no-login vendor app</span>
+        <span class="stat-pill stat-pill--accent"><strong>Whole team</strong> live</span>
+      </div>
+      <details class="project-expand">
+        <summary>More about this project</summary>
+        <div class="project-expand-content">
+          <p>Discovery started inside the spreadsheet. Every tab, column, and color code was mapped before a line of code: <strong>172 improvised statuses</strong> collapsed into 17, five workflow templates (repair, quote, recurring PM, lawn, assessment), and one data model that treats a clogged drain and a multi-site curtain install as the same kind of record. The workflow engine is pure configuration, so a new service type is a new row, not a rewrite. It enforces the rules the office used to carry in their heads: no vendor, no schedule; no approved after-photo, vendor cost, and client price, <strong>no billing</strong>. P1–P4 SLA clocks flag what's slipping before the client notices.</p>
+          <p>A clickable prototype on the production stack let the team pressure-test every screen with fake data before a real job touched it. Rollout went <strong>one client account at a time</strong>, with no hard cutover: <strong>23,000+ jobs, 7,000+ service sites, and 3,000+ vendors</strong> came across from the sheet. The <strong>proposal builder</strong> turns a vendor's quote into a branded good / better / best proposal the client approves with one click. The vendor job link, now installable as a phone app, puts lockbox codes, directions, and photo upload in a tech's pocket. Next up: <strong>Rosie</strong>, an AI intake agent that reads client emails and drafts the work order.</p>
+          <!-- Optional: drop in a client quote when you get one
+          <blockquote class="project-quote">"…"<cite>— Name, Title, All Maintenance Solutions</cite></blockquote>
+          -->
+        </div>
+      </details>
+    </div>
+    <div class="project-gallery">
+      <div class="project-gallery-track">
+        <div class="project-slide">
+          <img src="/assets/images/AMS-office-dispatch.jpg" alt="AMS Dispatch — account manager running the morning queue in a facilities office" loading="lazy">
+        </div>
+        <div class="project-slide">
+          <img src="/assets/images/AMS-dashboard.png" alt="AMS Dispatch — operations dashboard with priority, lingering, and SLA-overdue jobs" loading="lazy">
+        </div>
+        <div class="project-slide">
+          <img src="/assets/images/AMS-work-orders.png" alt="AMS Dispatch — work order list with status, priority, and SLA clocks" loading="lazy">
+        </div>
+        <div class="project-slide">
+          <img src="/assets/images/AMS-tech-service-door.jpg" alt="AMS Dispatch — vendor technician opening a job link on his phone at a restaurant service door" loading="lazy">
+        </div>
+        <div class="project-slide">
+          <img src="/assets/images/AMS-mobile-vendor-portal.png" alt="AMS Dispatch — no-login vendor job link and mobile work order queue" loading="lazy">
+        </div>
+        <div class="project-slide">
+          <img src="/assets/images/AMS-wo-gates.png" alt="AMS Dispatch — work order detail with a billing gate blocking until the after-photo is approved" loading="lazy">
+        </div>
+        <div class="project-slide">
+          <img src="/assets/images/AMS-proposal-builder.png" alt="AMS Dispatch — proposal builder with good, better, best options and live client preview" loading="lazy">
+        </div>
+        <div class="project-slide">
+          <img src="/assets/images/AMS-proposal-document.png" alt="AMS Dispatch — branded client proposal ready to sign" loading="lazy">
+        </div>
+        <div class="project-slide">
+          <img src="/assets/images/AMS-proposal-tablet.jpg" alt="AMS Dispatch — property manager approving a proposal on a tablet" loading="lazy">
+        </div>
+        <div class="project-slide">
+          <img src="/assets/images/AMS-rosie.png" alt="AMS Dispatch — Rosie AI intake turning client emails into draft work orders" loading="lazy">
+        </div>
+        <div class="project-slide">
+          <img src="/assets/images/AMS-vendors.png" alt="AMS Dispatch — vendor directory with insurance and W-9 compliance tracking" loading="lazy">
+        </div>
+        <div class="project-slide">
+          <img src="/assets/images/AMS-rooftop-hvac.jpg" alt="AMS Dispatch — HVAC technician on a commercial rooftop checking the job on his phone" loading="lazy">
+        </div>
+        <div class="project-slide">
+          <img src="/assets/images/AMS-work-orders-dark.png" alt="AMS Dispatch — work order list in dark mode" loading="lazy">
+        </div>
+        <div class="project-slide">
+          <img src="/assets/images/AMS-night-dispatch.jpg" alt="AMS Dispatch — after-hours emergency dispatch in dark mode" loading="lazy">
+        </div>
+      </div>
+      <div class="project-gallery-nav">
+        <p class="project-team">Design, UX &amp; PM: <strong>BPWcislo</strong> · Engineering: <strong>Field Form Function</strong></p>
         <div class="gallery-arrows">
           <button class="gallery-arrow gallery-prev" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
           <button class="gallery-arrow gallery-next" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
