@@ -2,7 +2,8 @@
 (function() {
   // Sticky nav scroll state + active link tracking
   const siteNav = document.querySelector('.site-nav');
-  const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+  // Links are written "/#work" (so they also work from /blog and /uses), so match on the hash.
+  const navLinks = document.querySelectorAll('.nav-links a[href*="#"]');
 
   // Mobile hamburger menu
   const hamburger = document.getElementById('navHamburger');
@@ -50,7 +51,7 @@
   }
 
   const navSections = Array.from(navLinks).map(link =>
-    document.querySelector(link.getAttribute('href'))
+    document.getElementById(link.hash.slice(1))
   ).filter(Boolean);
 
   function updateNav() {
@@ -62,8 +63,14 @@
         currentId = section.id;
       }
     }
+    // At the very bottom, the last section (Contact) may never reach the top — select it anyway.
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    if (atBottom && navSections.length) currentId = navSections[navSections.length - 1].id;
     navLinks.forEach(link => {
-      link.classList.toggle('active', link.getAttribute('href') === `#${currentId}`);
+      const isActive = currentId !== '' && link.hash === `#${currentId}`;
+      link.classList.toggle('active', isActive);
+      if (isActive) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
     });
   }
 

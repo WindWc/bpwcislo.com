@@ -921,7 +921,7 @@ description: "Operational leverage for organizations ready to scale. Custom apps
   })();
 
   // Score: hover + click on nav links
-  const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+  const navLinks = document.querySelectorAll('.nav-links a[href*="#"]');
   navLinks.forEach((link, i) => {
     link.addEventListener('mouseenter', () => {
       SiteScore.award(3, 'nav-hover-' + i, 5000);

@@ -105,10 +105,14 @@
   background: rgba(13, 17, 23, 0.88);
   border-bottom-color: rgba(255, 255, 255, 0.07);
 }
-[data-theme="miami"] .nav-links,
-[data-theme="ember"] .nav-links {
-  background: rgba(13, 17, 23, 0.94) !important;
-  border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+/* Mobile dropdown panel only — on desktop the links sit on the nav bar itself,
+   so a background here draws a dark box behind them. */
+@media (max-width: 768px) {
+  [data-theme="miami"] .nav-links,
+  [data-theme="ember"] .nav-links {
+    background: rgba(13, 17, 23, 0.94) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+  }
 }
 [data-theme="miami"] .score-modal,
 [data-theme="ember"] .score-modal {
