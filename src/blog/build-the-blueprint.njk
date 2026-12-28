@@ -231,7 +231,7 @@ tags:
 /* Lanes grid */
 .bp-lanes {
   display: grid;
-  grid-template-columns: 110px 1fr;
+  grid-template-columns: 110px minmax(0, 1fr);
 }
 .bp-lane-labels {
   border-right: 2px solid #e2e8f0;
@@ -254,7 +254,25 @@ tags:
   font-weight: 400;
   color: #64748b;
 }
-.bp-lane-rows {}
+/* One horizontal scroll area for all five lanes; labels stay in place. */
+.bp-lane-rows {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr);
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+.bp-lane-rows:focus-visible { outline: 2px solid #3b6eb5; outline-offset: -2px; }
+.bp-swipe-hint {
+  display: none;
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.65rem;
+  color: #64748b;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
 .bp-lane-row {
   height: 56px;
   display: flex;
@@ -262,8 +280,6 @@ tags:
   padding: 0 0.5rem;
   gap: 0.35rem;
   border-bottom: 1px solid #e2e8f0;
-  overflow-x: auto;
-  overflow-y: hidden;
 }
 .bp-lane-row:nth-child(even) { background: #fafbfd; }
 
@@ -278,7 +294,9 @@ tags:
   font-weight: 500;
   white-space: nowrap;
   flex-shrink: 0;
-  cursor: default;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
   border: 1px solid transparent;
   transition: all 0.2s;
   position: relative;
@@ -318,35 +336,26 @@ tags:
 .bp-step-billing   { background: #fde8ea; border-color: #fca5a5; color: #991b1b; }
 .bp-step-billing .bp-step-num { background: #991b1b; color: #fff; }
 
-/* Tooltip */
-.bp-step-tooltip {
-  display: none;
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%);
+/* Details appear outside the scrollport so neither row nor card clips them. */
+.bp-step-tooltip { display: none; }
+.bp-step:focus-visible { outline: 2px solid #3b6eb5; outline-offset: 2px; }
+.bp-step-popover {
+  position: fixed;
   background: #071c3f;
   color: #fff;
   padding: 0.5rem 0.75rem;
   border-radius: 8px;
+  font-family: 'Inter', -apple-system, sans-serif;
   font-size: 0.7rem;
   line-height: 1.5;
   width: 200px;
-  white-space: normal;
-  z-index: 20;
+  max-width: calc(100vw - 16px);
+  box-sizing: border-box;
+  z-index: 1200;
   box-shadow: 0 8px 24px rgba(0,0,0,0.2);
   pointer-events: none;
 }
-.bp-step-tooltip::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  border: 6px solid transparent;
-  border-top-color: #071c3f;
-}
-.bp-step:hover .bp-step-tooltip { display: block; }
+.bp-step-popover[hidden] { display: none; }
 
 /* ══════════════════════════════════════
    VISUAL 3: DATA ARCHITECTURE ERD
@@ -689,7 +698,8 @@ tags:
   .bp-flow-step .bp-phase-name { font-size: 0.7rem; }
   .bp-flow-arrow { font-size: 1rem; }
   .bp-stats { grid-template-columns: repeat(2, 1fr); }
-  .bp-lanes { grid-template-columns: 80px 1fr; }
+  .bp-lanes { grid-template-columns: 80px minmax(0, 1fr); }
+  .bp-swipe-hint { display: block; }
   .bp-lane-label { font-size: 0.6rem; padding: 0 0.4rem; }
   .bp-erd-grid { grid-template-columns: 1fr; min-width: unset; }
   .bp-erd-center { display: none; }
@@ -818,94 +828,95 @@ tags:
       <button class="bp-phase-btn" data-bp-phase="execution">Execution</button>
       <button class="bp-phase-btn" data-bp-phase="billing">Billing</button>
     </div>
+    <p class="bp-swipe-hint">Swipe to explore all steps · Tap a step for details</p>
     <div class="bp-lanes">
       <div class="bp-lane-labels">
-        <div class="bp-lane-label">Starbucks<small>Compass System</small></div>
-        <div class="bp-lane-label">FSM<small>Chris M. / Keith C.</small></div>
+        <div class="bp-lane-label">Client<small>Work Order System</small></div>
+        <div class="bp-lane-label">FSM<small>Pete R. / Jane H.</small></div>
         <div class="bp-lane-label">ARS Admin<small>Lorraine / Ann</small></div>
         <div class="bp-lane-label">Ryan<small>Owner</small></div>
         <div class="bp-lane-label">Field Team<small>Tony / Shaun</small></div>
       </div>
-      <div class="bp-lane-rows">
-        {# Lane 1: Starbucks #}
+      <div class="bp-lane-rows" tabindex="0" role="region" aria-label="Job lifecycle steps, scroll horizontally">
+        {# Lane 1: Client #}
         <div class="bp-lane-row">
-          <div class="bp-step bp-step-intake" data-bp-step-phase="intake">
+          <button type="button" class="bp-step bp-step-intake" data-bp-step-phase="intake" aria-describedby="bp-step-detail-1">
             <span class="bp-step-num">1</span>
             <span class="bp-step-text">WT Dispatched<span class="bp-step-sub">Auto-email</span></span>
-            <div class="bp-step-tooltip">Work task auto-emailed from Compass system to worktask@arshelps.com</div>
-          </div>
-          <div class="bp-step bp-step-approval" data-bp-step-phase="approval">
+            <span class="bp-step-tooltip" id="bp-step-detail-1">Work task auto-emailed from the client’s work order system to worktask@arshelps.com</span>
+          </button>
+          <button type="button" class="bp-step bp-step-approval" data-bp-step-phase="approval" aria-describedby="bp-step-detail-6">
             <span class="bp-step-num">6</span>
             <span class="bp-step-text">PO Issued<span class="bp-step-sub">PO #82014644</span></span>
-            <div class="bp-step-tooltip">Purchase order issued after capital approval. 3 line items matching proposal.</div>
-          </div>
+            <span class="bp-step-tooltip" id="bp-step-detail-6">Purchase order issued after capital approval. 3 line items matching proposal.</span>
+          </button>
         </div>
         {# Lane 2: FSM #}
         <div class="bp-lane-row">
-          <div class="bp-step bp-step-scoping" data-bp-step-phase="scoping">
+          <button type="button" class="bp-step bp-step-scoping" data-bp-step-phase="scoping" aria-describedby="bp-step-detail-3a">
             <span class="bp-step-num">3a</span>
             <span class="bp-step-text">Photos Fwd<span class="bp-step-sub">Store→DM→FSM</span></span>
-            <div class="bp-step-tooltip">Store photos forwarded through chain: Store Manager → DM → FSM → ARS team</div>
-          </div>
-          <div class="bp-step bp-step-approval" data-bp-step-phase="approval">
+            <span class="bp-step-tooltip" id="bp-step-detail-3a">Store photos forwarded through chain: Store Manager → DM → FSM → ARS team</span>
+          </button>
+          <button type="button" class="bp-step bp-step-approval" data-bp-step-phase="approval" aria-describedby="bp-step-detail-5">
             <span class="bp-step-num">5</span>
             <span class="bp-step-text">Approval<span class="bp-step-sub">Email/verbal</span></span>
-            <div class="bp-step-tooltip">FSM approves proposal via email or verbal confirmation. Capital table approved 3/3/26.</div>
-          </div>
+            <span class="bp-step-tooltip" id="bp-step-detail-5">FSM approves proposal via email or verbal confirmation. Capital table approved 3/3/26.</span>
+          </button>
         </div>
         {# Lane 3: ARS Admin #}
         <div class="bp-lane-row">
-          <div class="bp-step bp-step-intake" data-bp-step-phase="intake">
+          <button type="button" class="bp-step bp-step-intake" data-bp-step-phase="intake" aria-describedby="bp-step-detail-1b">
             <span class="bp-step-num">1b</span>
             <span class="bp-step-text">Accept WT<span class="bp-step-sub">Reply ACCEPT</span></span>
-            <div class="bp-step-tooltip">Lorraine replies with ACCEPT in subject line. Creates Smart Service ticket.</div>
-          </div>
-          <div class="bp-step bp-step-intake" data-bp-step-phase="intake">
+            <span class="bp-step-tooltip" id="bp-step-detail-1b">Lorraine replies with ACCEPT in subject line. Creates Smart Service ticket.</span>
+          </button>
+          <button type="button" class="bp-step bp-step-intake" data-bp-step-phase="intake" aria-describedby="bp-step-detail-2">
             <span class="bp-step-num">2</span>
             <span class="bp-step-text">SS Ticket<span class="bp-step-sub">Smart Service</span></span>
-            <div class="bp-step-tooltip">Job created in Smart Service. Notes: "32760360 P3 DNE 500.00"</div>
-          </div>
-          <div class="bp-step bp-step-approval" data-bp-step-phase="approval">
+            <span class="bp-step-tooltip" id="bp-step-detail-2">Job created in Smart Service. Notes: "32760360 P3 DNE 500.00"</span>
+          </button>
+          <button type="button" class="bp-step bp-step-approval" data-bp-step-phase="approval" aria-describedby="bp-step-detail-6a">
             <span class="bp-step-num">6a</span>
             <span class="bp-step-text">Log PO<span class="bp-step-sub">Add to SS</span></span>
-            <div class="bp-step-tooltip">Ann logs PO receipt. Adds PO# to Smart Service ticket for billing correlation.</div>
-          </div>
-          <div class="bp-step bp-step-billing" data-bp-step-phase="billing">
+            <span class="bp-step-tooltip" id="bp-step-detail-6a">Ann logs PO receipt. Adds PO# to Smart Service ticket for billing correlation.</span>
+          </button>
+          <button type="button" class="bp-step bp-step-billing" data-bp-step-phase="billing" aria-describedby="bp-step-detail-10">
             <span class="bp-step-num">10</span>
             <span class="bp-step-text">Complete SS<span class="bp-step-sub">→ QuickBooks</span></span>
-            <div class="bp-step-tooltip">Smart Service job completed. Pushed to QuickBooks for invoicing.</div>
-          </div>
+            <span class="bp-step-tooltip" id="bp-step-detail-10">Smart Service job completed. Pushed to QuickBooks for invoicing.</span>
+          </button>
         </div>
         {# Lane 4: Ryan #}
         <div class="bp-lane-row">
-          <div class="bp-step bp-step-proposal" data-bp-step-phase="proposal">
+          <button type="button" class="bp-step bp-step-proposal" data-bp-step-phase="proposal" aria-describedby="bp-step-detail-4">
             <span class="bp-step-num">4</span>
             <span class="bp-step-text">Send Proposal<span class="bp-step-sub">Word doc to FSM</span></span>
-            <div class="bp-step-tooltip">Ryan prices (Demo $500 / Labor $2,600 / Material $2,490 = $5,590) and sends proposal to FSM.</div>
-          </div>
-          <div class="bp-step bp-step-execution" data-bp-step-phase="execution">
+            <span class="bp-step-tooltip" id="bp-step-detail-4">Ryan prices (Demo $500 / Labor $2,600 / Material $2,490 = $5,590) and sends proposal to FSM.</span>
+          </button>
+          <button type="button" class="bp-step bp-step-execution" data-bp-step-phase="execution" aria-describedby="bp-step-detail-8">
             <span class="bp-step-num">8</span>
             <span class="bp-step-text">Completion Email<span class="bp-step-sub">Photos + notes</span></span>
-            <div class="bp-step-tooltip">Ryan sends completion photos and notes to FSM. 24 before/after photos attached.</div>
-          </div>
+            <span class="bp-step-tooltip" id="bp-step-detail-8">Ryan sends completion photos and notes to FSM. 24 before/after photos attached.</span>
+          </button>
         </div>
         {# Lane 5: Field Team #}
         <div class="bp-lane-row">
-          <div class="bp-step bp-step-scoping" data-bp-step-phase="scoping">
+          <button type="button" class="bp-step bp-step-scoping" data-bp-step-phase="scoping" aria-describedby="bp-step-detail-3">
             <span class="bp-step-num">3</span>
             <span class="bp-step-text">Scope Job<span class="bp-step-sub">Notes + photos</span></span>
-            <div class="bp-step-tooltip">Field visit: measurements, condition photos, notes. "Walk off mat is 80" x 60""</div>
-          </div>
-          <div class="bp-step bp-step-execution" data-bp-step-phase="execution">
+            <span class="bp-step-tooltip" id="bp-step-detail-3">Field visit: measurements, condition photos, notes. "Walk off mat is 80" x 60""</span>
+          </button>
+          <button type="button" class="bp-step bp-step-execution" data-bp-step-phase="execution" aria-describedby="bp-step-detail-7">
             <span class="bp-step-num">7</span>
             <span class="bp-step-text">Execute Work<span class="bp-step-sub">Overnight shift</span></span>
-            <div class="bp-step-tooltip">Shaun dispatched 6PM. Replaced 36 tiles in BOH, new walk-off mat, applied membrane. Overnight.</div>
-          </div>
-          <div class="bp-step bp-step-execution" data-bp-step-phase="execution">
+            <span class="bp-step-tooltip" id="bp-step-detail-7">Shaun dispatched 6PM. Replaced 36 tiles in BOH, new walk-off mat, applied membrane. Overnight.</span>
+          </button>
+          <button type="button" class="bp-step bp-step-execution" data-bp-step-phase="execution" aria-describedby="bp-step-detail-7a">
             <span class="bp-step-num">7a</span>
             <span class="bp-step-text">Photos<span class="bp-step-sub">24 before/after</span></span>
-            <div class="bp-step-tooltip">24 completion photos taken at 2:29 AM post night-shift. Before/after documentation.</div>
-          </div>
+            <span class="bp-step-tooltip" id="bp-step-detail-7a">24 completion photos taken at 2:29 AM post night-shift. Before/after documentation.</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1191,7 +1202,7 @@ tags:
           <h4>Client Portal — Status View</h4>
           <span class="bp-screen-route">/portal/jobs/:id</span>
           <span class="bp-screen-role" style="background:#ede9fe;color:#5b21b6;">Client (FSM)</span>
-          <p class="bp-screen-desc">Read-only view for Starbucks stakeholders. Status, documentation, completion photos. No internal pricing or margins.</p>
+          <p class="bp-screen-desc">Read-only view for client stakeholders. Status, documentation, completion photos. No internal pricing or margins.</p>
           <div class="bp-wf-fields">
             <div class="bp-wf-field"><div class="bp-wf-field-label">Job</div><div class="bp-wf-field-value">Tile Replace + Walk-Off Mat</div></div>
             <div class="bp-wf-field"><div class="bp-wf-field-label">Status</div><div class="bp-wf-field-value">Completed — Awaiting Invoice</div></div>
@@ -1236,8 +1247,71 @@ tags:
   var filterBtns = document.querySelectorAll('.bp-phase-btn');
   var steps = document.querySelectorAll('.bp-step');
 
+  // Render a single viewport-clamped tooltip outside the scrolling diagram.
+  // Pointer hover, touch taps and keyboard focus all reveal the same detail.
+  var popover = document.createElement('div');
+  popover.className = 'bp-step-popover';
+  popover.hidden = true;
+  popover.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(popover);
+  var activeStep = null;
+  var pinned = false;
+
+  function hideDetail() {
+    popover.hidden = true;
+    activeStep = null;
+    pinned = false;
+  }
+
+  function showDetail(step, pin) {
+    var detail = step.querySelector('.bp-step-tooltip');
+    if (!detail) return;
+    activeStep = step;
+    pinned = pin;
+    popover.textContent = detail.textContent;
+    popover.hidden = false;
+    var box = step.getBoundingClientRect();
+    var width = popover.offsetWidth;
+    var height = popover.offsetHeight;
+    var left = Math.max(8, Math.min(box.left + (box.width - width) / 2, window.innerWidth - width - 8));
+    var top = box.top - height - 8;
+    if (top < 8) top = box.bottom + 8;
+    top = Math.max(8, Math.min(top, window.innerHeight - height - 8));
+    popover.style.left = left + 'px';
+    popover.style.top = top + 'px';
+  }
+
+  steps.forEach(function(step) {
+    step.addEventListener('pointerenter', function(event) {
+      if (event.pointerType === 'mouse' && !pinned) showDetail(step, false);
+    });
+    step.addEventListener('pointerleave', function() {
+      if (activeStep === step && !pinned && !step.matches(':focus-visible')) hideDetail();
+    });
+    step.addEventListener('focus', function() {
+      if (step.matches(':focus-visible')) showDetail(step, false);
+    });
+    step.addEventListener('blur', function() {
+      if (activeStep === step) hideDetail();
+    });
+    step.addEventListener('click', function() {
+      if (activeStep === step && pinned) hideDetail();
+      else showDetail(step, true);
+    });
+  });
+  document.addEventListener('pointerdown', function(event) {
+    if (activeStep && !activeStep.contains(event.target)) hideDetail();
+  });
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') hideDetail();
+  });
+  document.addEventListener('scroll', hideDetail, { capture: true, passive: true });
+  window.addEventListener('resize', hideDetail);
+
+
   filterBtns.forEach(function(btn) {
     btn.addEventListener('click', function() {
+      hideDetail();
       var phase = this.getAttribute('data-bp-phase');
       filterBtns.forEach(function(b) { b.classList.remove('bp-active'); });
       this.classList.add('bp-active');
