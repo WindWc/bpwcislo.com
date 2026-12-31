@@ -34,26 +34,17 @@
 
   /* 2. Where it should be: each scene has a stage, each stage a drawing fitted to it. */
   let W = 0, H = 0, scenes = [], view = null, docH = 0;
-  // The first screen: the mountain is a roof over the words, and anything else the line turns into gets its own clear space.
+  // The first screen on a phone: whatever the line turns into sits between the title and the words. The mountain, and any wide screen, uses fit().
   function fitHero(s) {
-    const wide = W >= 900, home = s.draw === 'ridge' && !s.custom; if (!wide && home) return false;
-    const sh = s.custom || shape(home ? 'range' : s.draw), q = sh.p, P = s.pts || (s.pts = new Float32Array(N * 2));
-    const box = e => e.getBoundingClientRect(), top = box(s.el).top + scrollY, foot = box($('.foot', s.el)), fy = foot.top + scrollY, ly = fy - (wide ? 38 : 26);
-    let k, ox, oy;
-    if (home) { k = Math.min(W * .9 / 1000, (ly - top - 62) / 272); ox = W / 2 - 500 * k; oy = ly - 366 * k; }
-    else {
-      const x0 = wide ? foot.right + 70 : 0, x1 = wide ? W - 24 : W, y0 = box($('h1', s.el)).bottom + scrollY + 14, y1 = wide ? foot.bottom + scrollY : ly;
-      k = Math.max(.05, Math.min((x1 - x0) * .94 / (sh.x1 - sh.x0), (y1 - y0) / (sh.y1 - sh.y0), W * 1.5 / 1000));
-      ox = (x0 + x1) / 2 - (sh.x0 + sh.x1) / 2 * k; oy = (y0 + y1) / 2 - (sh.y0 + sh.y1) / 2 * k;
-    }
-    s.k = k; s.ox = ox; s.oy = oy; s.stageTop = top;
-    const lead = !home && wide, at = lead ? sh.a : 0, end = lead ? sh.b : M - 1;
+    if (W >= 900 || (s.draw === 'ridge' && !s.custom)) return false;
+    const sh = s.custom || shape(s.draw), q = sh.p, P = s.pts || (s.pts = new Float32Array(N * 2)), box = e => e.getBoundingClientRect();
+    const y0 = box($('h1', s.el)).bottom + scrollY + 4, y1 = box($('.foot', s.el)).top + scrollY - 12;
+    const k = Math.max(.05, Math.min(W * .94 / (sh.x1 - sh.x0), (y1 - y0) / (sh.y1 - sh.y0), W * 1.5 / 1000));
+    const ox = W / 2 - (sh.x0 + sh.x1) / 2 * k, oy = (y0 + y1) / 2 - (sh.y0 + sh.y1) / 2 * k;
+    s.k = k; s.ox = ox; s.oy = oy; s.stageTop = box(s.el).top + scrollY;
     for (let i = 0; i < M; i++) { P[(i + LEAD) * 2] = ox + q[i * 2] * k; P[(i + LEAD) * 2 + 1] = oy + q[i * 2 + 1] * k; }
-    const e = LEAD + at, z = LEAD + end, ax = P[e * 2], ay = P[e * 2 + 1], bx = P[z * 2], by = P[z * 2 + 1];
-    if (lead) {                                                                  // over the words, then down beside them
-      const xe = Math.min(foot.right + 34, ax - 14), down = ay > ly + 60, way = down ? [[-30, ly], [xe - 30, ly], [xe, ly + 30], [xe, ay - 26], [Math.min(xe + 24, ax - 2), ay], [ax, ay]] : [[-30, ly], [foot.right, ly], [ax, ay]];
-      const road = LineCore.sample(way.map(v => v.join(',')).join(' '), e + 1); for (let i = 0; i < (e + 1) * 2; i++) P[i] = road[i];
-    } else for (let i = 0; i < e; i++) { P[i * 2] = mix(Math.min(-30, ax - 30), ax, i / e); P[i * 2 + 1] = ay; }
+    const e = LEAD, z = LEAD + M - 1, ax = P[e * 2], ay = P[e * 2 + 1], bx = P[z * 2], by = P[z * 2 + 1];
+    for (let i = 0; i < e; i++) { P[i * 2] = mix(Math.min(-30, ax - 30), ax, i / e); P[i * 2 + 1] = ay; }
     for (let i = z + 1; i < N; i++) { P[i * 2] = mix(bx, Math.max(W + 30, bx + 30), (i - z) / (N - 1 - z)); P[i * 2 + 1] = by; }
     s.over = sh.over ? [LEAD + sh.over[0] * M | 0, LEAD + sh.over[1] * M | 0] : null;
     return true;
