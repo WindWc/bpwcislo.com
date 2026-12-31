@@ -34,15 +34,28 @@
 
   /* 2. Where it should be: each scene has a stage, each stage a drawing fitted to it. */
   let W = 0, H = 0, scenes = [], view = null, docH = 0;
-  // The first screen on a phone: whatever the line turns into sits between the title and the words. The mountain, and any wide screen, uses fit().
+  const SUN = 1.25;                                                              // the sun next to its mountain, on a wide screen
+  // The first screen: whatever the line draws sits between the title and the words, so it never runs through the letters.
+  // The mountain on a phone already does, so it keeps using fit().
   function fitHero(s) {
-    if (W >= 900 || (s.draw === 'ridge' && !s.custom)) return false;
+    const wide = W >= 900, home = s.draw === 'ridge' && !s.custom; s.sunAt = null; if (!wide && home) return false;
     const sh = s.custom || shape(s.draw), q = sh.p, P = s.pts || (s.pts = new Float32Array(N * 2)), box = e => e.getBoundingClientRect();
-    const y0 = box($('h1', s.el)).bottom + scrollY + 4, y1 = box($('.foot', s.el)).top + scrollY - 12;
-    const k = Math.max(.05, Math.min(W * .94 / (sh.x1 - sh.x0), (y1 - y0) / (sh.y1 - sh.y0), W * 1.5 / 1000));
-    const ox = W / 2 - (sh.x0 + sh.x1) / 2 * k, oy = (y0 + y1) / 2 - (sh.y0 + sh.y1) / 2 * k;
-    s.k = k; s.ox = ox; s.oy = oy; s.stageTop = box(s.el).top + scrollY;
-    for (let i = 0; i < M; i++) { P[(i + LEAD) * 2] = ox + q[i * 2] * k; P[(i + LEAD) * 2 + 1] = oy + q[i * 2 + 1] * k; }
+    const t = box($('h1', s.el)), y0 = t.bottom + scrollY + (wide ? 6 : 4), y1 = box($('.foot', s.el)).top + scrollY - (wide ? 24 : 12);
+    let k, ox, oy;
+    if (home) {                                                                  // a wide, low range, with the sun kept round and standing on its hill
+      k = Math.max(110, y1 - y0) / (228 + 148 * SUN); ox = W / 2 - 500 * k; oy = y1 - 470 * k;
+      const sx = clamp(W * .92 / 1000, k, k * 1.7), ax = W / 2 + 242 * sx, ay = oy + 242 * k, r = 74 * k * SUN;
+      for (let i = 0; i < M; i++) {
+        const x = q[i * 2], y = q[i * 2 + 1], on = Math.abs(Math.hypot(x - 742, y - 168) - 74) < 1.2, o = (i + LEAD) * 2;
+        P[o] = on ? ax + (x - 742) * k * SUN : W / 2 + (x - 500) * sx; P[o + 1] = on ? ay + (y - 242) * k * SUN : oy + y * k;
+      }
+      s.sunAt = { x: ax - ox, y: ay - r - oy, r };
+    } else {
+      k = Math.max(.05, Math.min(W * .94 / (sh.x1 - sh.x0), (y1 - y0) / (sh.y1 - sh.y0), W * 1.5 / 1000));
+      ox = W / 2 - (sh.x0 + sh.x1) / 2 * k; oy = (y0 + y1) / 2 - (sh.y0 + sh.y1) / 2 * k;
+      for (let i = 0; i < M; i++) { P[(i + LEAD) * 2] = ox + q[i * 2] * k; P[(i + LEAD) * 2 + 1] = oy + q[i * 2 + 1] * k; }
+    }
+    s.k = k; s.ox = ox; s.oy = oy; s.stageTop = box(s.stage).top + scrollY;
     const e = LEAD, z = LEAD + M - 1, ax = P[e * 2], ay = P[e * 2 + 1], bx = P[z * 2], by = P[z * 2 + 1];
     for (let i = 0; i < e; i++) { P[i * 2] = mix(Math.min(-30, ax - 30), ax, i / e); P[i * 2 + 1] = ay; }
     for (let i = z + 1; i < N; i++) { P[i * 2] = mix(bx, Math.max(W + 30, bx + 30), (i - z) / (N - 1 - z)); P[i * 2 + 1] = by; }
@@ -594,7 +607,7 @@
   function placeExtras() {
     const s = scenes.find(x => x.el === hero);
     if (s) {
-      const r = 74 * s.k; s.sun = { x: s.ox + 742 * s.k, y: s.oy + 168 * s.k, r };
+      const u = s.sunAt || { x: 742 * s.k, y: 168 * s.k, r: 74 * s.k }, r = u.r; s.sun = { x: s.ox + u.x, y: s.oy + u.y, r };
       if (!sunB) { sunB = document.createElement('button'); sunB.type = 'button'; sunB.className = 'sun'; sunB.setAttribute('aria-label', 'The sun'); breath = document.createElement('p'); breath.className = 'breath'; breath.setAttribute('role', 'status'); s.el.append(sunB, breath); sunB.addEventListener('click', breathe); }
       const R = Math.max(26, r * 1.1); sunB.style.cssText = `width:${R * 2}px;height:${R * 2}px;left:${s.sun.x - R}px;top:${s.sun.y - s.top - R}px`; breath.style.left = s.sun.x + 'px'; breath.style.top = s.sun.y - s.top + 'px';
     }
