@@ -253,7 +253,8 @@
     Promise.resolve(tuneUp()).then(() => { hello(); [.1, .35, .6].forEach((u, i) => setTimeout(() => note(u, .5), i * 120)); }); toast(ac ? 'You can’t play a wrong note. I checked.' : 'No sound in this browser. Hum something.');
   });
   // Now and then the line points at the button, circles it, or drops a note beside it
-  let cueN = 0; const nudge = () => { if (store.get('cue') || document.hidden || !soundOn || root.classList.contains('down')) return; const k = ['arrow', 'ring', 'notes'][cueN++ % 3]; cue.dataset.k = k; cue.classList.remove('on'); void cue.getBoundingClientRect(); cue.classList.add('on'); setTimeout(() => cue.classList.remove('on'), calm ? 3600 : 6400); };
+  let cueN = 0; const nudge = () => { if (store.get('cue') || document.hidden || !soundOn || root.classList.contains('down')) return; const k = innerWidth <= 700 ? 'ring' : ['arrow', 'ring', 'notes'][cueN++ % 3];   // on a phone, only the ring has room to stay off the words
+    cue.dataset.k = k; cue.classList.remove('on'); void cue.getBoundingClientRect(); cue.classList.add('on'); setTimeout(() => cue.classList.remove('on'), calm ? 3600 : 6400); };
   setTimeout(nudge, 3000); setInterval(nudge, 40000);
 
   function nearest(x, y, r) { let best = -1, bd = r * r; for (let i = 3; i < N - 3; i++) { const dx = X(i) - x, dy = Y(i) - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } } return best; }
