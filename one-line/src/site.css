@@ -77,10 +77,11 @@
   .sun { position: absolute; border-radius: 50%; pointer-events: auto; z-index: 4; }
   .breath { position: absolute; z-index: 4; transform: translate(-50%, -50%); font-weight: 600; pointer-events: none; opacity: 0; transition: opacity .6s; }
   .breath.on { opacity: 1; }
+  /* On a phone the words move up into the space under the mountain, and the mountain stays put. A wide screen keeps them at the foot. */
+  @media (max-width: 899px) { .hero { --up: clamp(24px, 14svh - 52px, 84px); } .hero .foot { margin: calc(var(--up) * -1) 0 var(--up); } }
   @media (min-width: 900px) {
-    .hero .foot { width: min(47vw, 860px); gap: 18px; margin-bottom: 4vh; }
-    .hero .lede { font-size: clamp(18px, min(1.95vw, 3.4vh), 36px); line-height: 1.36; max-width: none; }
-    .hero .stage { margin-top: -20vh; min-height: 30vh; }
+    .hero .foot { grid-template-columns: minmax(0, 34em) auto; justify-content: space-between; align-items: end; }
+    .hero .stage { margin-top: -20vh; }
   }
 
   /* Work posters: the same three pieces, arranged three ways */
