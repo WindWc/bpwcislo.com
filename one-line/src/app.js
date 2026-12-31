@@ -310,11 +310,13 @@
   }
   const yOf = el => el.getBoundingClientRect().top + scrollY - (el.tagName === 'DETAILS' ? 90 : 0);
   // Go to a view, or a spot in it. `from` is where the colour spreads out from; `y` is a remembered spot to return to.
+  // Quick presses overlap. Only the newest one arrives, and arriving lifts every cover, so the page can't stay hidden under one.
+  const uncover = () => { flood = null; root.classList.remove('flooding'); $$('.flood').forEach(x => x.remove()); };
   function land(target, el, from, y) {
-    const changing = view !== target, oldY = scrollY;
-    if (el && el.tagName === 'DETAILS') el.open = true;
+    if (flood && flood.to === target && from) { flood.aim(el, y); return; }      // already on the way there: a second press only picks the spot
+    const changing = view !== target, oldY = scrollY, open = () => { if (el && el.tagName === 'DETAILS') el.open = true; };
     const arrive = () => {
-      const was = scrollY; show(target); gather();
+      const was = scrollY; show(target); gather(); open();
       scrollTo0(y != null ? y : el && el !== target ? yOf(el) : 0); measureAll();
       for (let i = 0; i < N; i++) cur[i * 2 + 1] += scrollY - was;
       rest = null; stir(); headFor(); theme(true); arrivedAt(target);
@@ -327,13 +329,15 @@
     if (changing && view && !calm && from) {
       const was = target.hidden; target.hidden = false; const c = getComputedStyle($('.scene', target) || target), bg = c.getPropertyValue('--bg').trim(), ln = c.getPropertyValue('--line').trim(); target.hidden = was;
       const d = document.createElement('div'); d.className = 'flood'; d.style.background = bg || '#cfe8d5';
-      body.append(d); root.classList.add('flooding'); flood = { line: ln || '#e5391f' };
+      $$('.flood').slice(0, -1).forEach(x => x.remove()); body.append(d); root.classList.add('flooding');   // the cover below stays until this one has spread
       const R = Math.hypot(Math.max(from.x, W - from.x), Math.max(from.y, H - from.y)) + 20, at = `at ${from.x}px ${from.y}px`;
-      const done = () => { if (!flood) return; arrive(); flood = null; d.remove(); root.classList.remove('flooding'); };
+      const done = () => { if (flood !== mine) return; try { arrive(); } finally { uncover(); } };
+      const mine = flood = { line: ln || '#e5391f', to: target, due: performance.now() + 1500, aim: (e2, y2) => { el = e2; y = y2; }, done };
       if (d.animate) { d.animate([{ clipPath: `circle(0px ${at})` }, { clipPath: `circle(${R}px ${at})` }], { duration: y != null ? 380 : 520, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' }).finished.then(done, done); setTimeout(done, 800); } else done();
-    } else if (changing || !view) arrive();
+    } else if (changing || !view) { try { arrive(); } finally { if (flood) uncover(); } }
     else {
-      const to = y != null ? y : el && el !== target ? yOf(el) : 0;
+      if (flood) uncover();                                                      // changed your mind on the way: stay here
+      open(); const to = y != null ? y : el && el !== target ? yOf(el) : 0;
       if (Math.abs(to - oldY) > H * 3 && !calm) scrollTo0(to > oldY ? to - H * .9 : to + H * .9);
       scrollTo({ top: to, behavior: calm ? 'instant' : 'smooth' });
     }
@@ -346,27 +350,41 @@
   }
   // Every stop remembers how far down you were, so going back puts you exactly there
   let stop = 0, trail = [], hist = true, ys = {}, going = null; try { ys = JSON.parse(sessionStorage.getItem('oneline.ys')) || {}; } catch (e) { /* fine */ }
-  const mark = () => { ys[stop] = Math.round(scrollY); try { sessionStorage.setItem('oneline.ys', JSON.stringify(ys)); } catch (e) { /* fine */ } };
+  const mark = () => { if (flood) return; ys[stop] = Math.round(scrollY); try { sessionStorage.setItem('oneline.ys', JSON.stringify(ys)); } catch (e) { /* fine */ } };
   try { history.scrollRestoration = 'manual'; if (history.state && history.state.n != null) stop = history.state.n; else history.replaceState({ n: 0 }, ''); } catch (e) { hist = false; }
+  let turn = 0, leftAt = -1e4;                                                   // a page that loads slowly can't arrive after a newer press
   function go(href, from) {
+    const my = ++turn;
     find(href).then(([v, el]) => {
-      mark(); trail.push({ href: where, y: scrollY });
+      if (my !== turn) return;
       const u = new URL(href, location.href), addr = one ? u.hash || '#home' : u.pathname + u.hash;
-      if (hist) { try { stop++; history.pushState({ n: stop }, '', addr); } catch (e) { hist = false; } }
+      if (addr !== where) {                                                      // pressing the same button twice is one stop, not two
+        mark(); trail.push({ href: where, y: scrollY });
+        if (hist) { try { stop++; delete ys[stop]; history.pushState({ n: stop }, '', addr); } catch (e) { hist = false; } }
+      }
       where = addr; land(v, el, from);
-    }, () => { location.href = href; });
+    }, () => { if (my === turn) location.href = href; });
   }
   function back(from) {
-    if (hist && stop > 0) { going = from; history.back(); return; }
-    const t = trail.pop(); if (t) { find(t.href || (one ? '#home' : '/')).then(([v]) => { where = t.href; land(v, null, from, t.y); }); return; }
+    if (hist && stop > 0) { if (performance.now() - leftAt < 450) return; leftAt = performance.now(); going = from; history.back(); return; }   // two quick taps go back once, and never off the site
+    const t = trail.pop(), my = ++turn; if (t) { find(t.href || (one ? '#home' : '/')).then(([v]) => { if (my !== turn) return; where = t.href; land(v, null, from, t.y); }); return; }
     go(one ? '#home' : '/', from);
   }
   addEventListener('popstate', e => {
     if (location.hash === '#main') return;
     mark(); const n = e.state && e.state.n != null ? e.state.n : null, y = n != null ? ys[n] : null; if (n != null) stop = n; where = one ? location.hash : location.pathname + location.hash;
-    const from = going; going = null;
-    find(location.href).then(([v, el]) => land(v, n != null ? null : el, from, y != null ? y : null), () => location.reload());
+    const from = going, my = ++turn; going = null;
+    find(location.href).then(([v, el]) => { if (my === turn) land(v, n != null ? null : el, from, y != null ? y : null); }, () => { if (my === turn) location.reload(); });
   });
+  // The safety net. If a page change is ever cut short, the page comes back by itself within a second or two.
+  function rescue() {
+    if (document.hidden || !view || root.classList.contains('bare')) return;
+    if (flood && performance.now() > flood.due) flood.done();
+    if (!flood && (root.classList.contains('flooding') || $('.flood'))) uncover();
+    if (view.hidden || views().some(x => x !== view && !x.hidden)) { views().forEach(x => { x.hidden = x !== view; }); gather(); theme(true); }
+    $$('.rv:not(.in)', view).forEach(el => { const b = el.getBoundingClientRect(); if (b.top < H * .6 && b.bottom > 0) el.classList.add('in'); });
+  }
+  setInterval(rescue, 700); addEventListener('pageshow', rescue); document.addEventListener('visibilitychange', rescue);
   const ours = a => { if (!a || a.target || a.classList.contains('skip') || a.origin !== location.origin) return false; const h = a.getAttribute('href'); return one ? h[0] === '#' : !/\.\w+$/.test(a.pathname); };
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href]'); if (!ours(a) || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
