@@ -263,6 +263,7 @@
   /* Project and post pages */
   .page .open { min-height: 92svh; }
   .page .open .stage { margin-top: -6vh; }
+  @media (max-width: 899px) { .page .open[data-draw=owl] .stage { margin-top: 0; } }   /* the owl's cap is tall: keep it off the title */
   @media (min-width: 900px) {
     /* Title, drawing and words all stay above the menu, on a short laptop too. */
     .page .open:not(.lay-r) { min-height: 100svh; }
@@ -392,7 +393,6 @@
   .sound[aria-pressed=false] .mute { stroke-dashoffset: 0; } .sound[aria-pressed=false] .n { opacity: .5; }
   .cue { position: fixed; z-index: 11; pointer-events: none; right: calc(var(--pad) - 6px); top: calc(62px + env(safe-area-inset-top, 0px)); width: 150px; height: 84px; overflow: visible; color: var(--t-ink, #0d2a20); }
   .cue path { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
-  @media (max-width: 700px) { .cue { width: 74px; height: 42px; } .cue path { stroke-width: 4; } }
   .cue.on path { animation: draw 5.2s ease-in-out both; } .cue.on path.b { animation-delay: .75s; } .cue.on path.c { animation-delay: 1.05s; }
   .cue .ring, .cue .notes { display: none; } .cue[data-k=ring] .ring, .cue[data-k=notes] .notes { display: inline; } .cue:not([data-k=arrow]) .arrow { display: none; }
   @keyframes draw { 0% { stroke-dashoffset: 1; opacity: 1; } 22%, 78% { stroke-dashoffset: 0; opacity: 1; } 99% { stroke-dashoffset: -1; opacity: 1; } 100% { stroke-dashoffset: -1; opacity: 0; } }

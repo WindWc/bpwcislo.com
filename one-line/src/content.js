@@ -33,7 +33,7 @@
 
   const WORK = [
     {
-      id: 'ams-facilities-platform', draw: 'tangle', then: 'owl', side: true, long: true, skin: ['#f4b52e', '#1f1503', '#1f1503', '#0a3d91'],
+      id: 'ams-facilities-platform', draw: 'owl', side: true, long: true, skin: ['#f4b52e', '#1f1503', '#1f1503', '#0a3d91'],
       name: 'AMS facilities maintenance platform', kind: 'Software that carries the load', home: true,
       line: '39 tabs walk into one app.',
       tease: 'All Maintenance Solutions ran on a spreadsheet the size of a small country. So I designed one place for all of it. The owl approved.',
