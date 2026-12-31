@@ -14,7 +14,7 @@
     url: 'https://bpwcislo.com',
     linkedin: 'https://www.linkedin.com/in/brianwcislo/',
     studio: 'https://fieldformfunction.com',
-    title: 'Brian Wcislo | Websites, brands and custom software',
+    title: 'Brian Wcislo | Websites, apps and custom software',
     description: 'Brian Wcislo is an independent designer in Costa Rica who makes websites, apps, brands, interactive experiences and custom software.',
     hero: {
       title: 'It all starts with a line.',

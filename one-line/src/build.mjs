@@ -296,12 +296,14 @@ site = true; up = '/'; out = path.join(root, 'dist-site'); const urls = [];
 const noindex = TEST ? '<meta name="robots" content="noindex, nofollow">' : '';
 // search results show about 160 characters, so the description stops at the last whole sentence or word that fits
 const short = s => { if (s.length <= 160) return s; const c = s.slice(0, 160), dot = c.lastIndexOf('. '); return dot > 80 ? c.slice(0, dot + 1) : c.slice(0, c.lastIndexOf(' ')).replace(/[,;:]$/, '') + '…'; };
+// a new picture gets a new address, so apps that saved the old card fetch the new one
+const cardVersion = f => { const p = path.join(here, 'static', f); return fs.existsSync(p) ? createHash('md5').update(fs.readFileSync(p)).digest('hex').slice(0, 6) : '1'; };
 const page = (u, { title, desc, body, data = [], date, hide }) => {
   desc = short(desc);
-  const pic = `/og/${u.replace(/\//g, '-').replace(/-$/, '') || 'home'}.png`, full = SITE.url + '/' + u;
+  const own = `/og/${u.replace(/\//g, '-').replace(/-$/, '') || 'home'}.png`, og = fs.existsSync(path.join(here, 'static', own)) ? own : '/og/home.png', pic = og + '?v=' + cardVersion(og), full = SITE.url + '/' + u;
   if (!hide) urls.push([u, date]);
   put(path.join(out, u.endsWith('.html') ? u : u + 'index.html'), shell({ mode: 'site', title, desc, body, head: `${hide ? '<meta name="robots" content="noindex">' : noindex}<link rel="canonical" href="${full}">
-<meta property="og:type" content="${date ? 'article' : 'website'}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${full}"><meta property="og:image" content="${SITE.url}${pic}"><meta property="og:site_name" content="${SITE.name}"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="${date ? 'article' : 'website'}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${full}"><meta property="og:image" content="${SITE.url}${pic}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="${SITE.name}"><meta name="twitter:card" content="summary_large_image">
 ${ld({ '@graph': data })}` }));
 };
 const crumbs = (dir, name, u) => ({ '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], [name, '/' + u]].map(([n, h], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE.url + h })) });
@@ -317,7 +319,7 @@ for (const e of all) {
   page(u, { title, desc, body: make(e), data: [person, data, crumbs(e.dir, e.name || e.q, u)], date: e.date });
 }
 page('all/', { title: 'Everything, listed | ' + SITE.name, desc: 'Every project, toy, post and answer on Brian Wcislo’s site, in one list.', body: indexPage(), data: [person] });
-page('blog/', { title: 'Between the lines, the blog | ' + SITE.name, desc: 'Brian Wcislo writes about making websites, brands and software that people enjoy using.', body: blogPage(), data: [person, { '@type': 'Blog', name: 'Between the lines', url: SITE.url + '/blog/' }] });
+page('blog/', { title: 'Between the lines, the blog | ' + SITE.name, desc: 'Brian Wcislo writes about making websites, apps and custom software that people enjoy using.', body: blogPage(), data: [person, { '@type': 'Blog', name: 'Between the lines', url: SITE.url + '/blog/' }] });
 page('uses/', { title: 'What I use | ' + SITE.name, desc: 'The tools, tech and setup Brian Wcislo uses to design and build.', body: usesPage(), data: [person] });
 page('thanks/', { title: 'Got your line | ' + SITE.name, desc: 'Message received.', body: thanksPage(), hide: true });
 page('404.html', { title: 'Lost the line | ' + SITE.name, desc: 'That page isn’t here.', body: lostPage(), hide: true });
