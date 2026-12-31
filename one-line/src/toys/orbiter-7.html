@@ -1,0 +1,1236 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found]){display:none!important}</style></head><body>
+<title>Orbiter-7 Safety Card</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Archivo+Narrow:wght@600;700&display=swap">
+<style>
+  /* ── Viewer chrome tokens (the card itself is a printed object: fixed inks) ── */
+  :root{
+    --bg:#E6E1D6; --bg-2:#DCD6C9; --fg:#2A2723; --muted:#7A7369; --rule:#C9C2B4; --dock:#F3EFE6;
+    --shadow: 0 30px 60px -20px rgba(40,30,10,.35), 0 8px 18px -8px rgba(40,30,10,.25);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#1F1C19; --bg-2:#26221E; --fg:#EDE7DB; --muted:#9B9286; --rule:#3A342D; --dock:#2C2723;
+      --shadow: 0 30px 60px -20px rgba(0,0,0,.7), 0 8px 18px -8px rgba(0,0,0,.5);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#1F1C19; --bg-2:#26221E; --fg:#EDE7DB; --muted:#9B9286; --rule:#3A342D; --dock:#2C2723;
+    --shadow: 0 30px 60px -20px rgba(0,0,0,.7), 0 8px 18px -8px rgba(0,0,0,.5);
+  }
+  html,body{margin:0}
+  body{
+    background:var(--bg); color:var(--fg);
+    font-family:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif;
+    min-height:100vh;
+    background-image: radial-gradient(1200px 600px at 50% -10%, var(--bg-2), transparent 70%);
+  }
+  .stage{max-width:720px; margin:0 auto; padding:28px 18px 24px; display:flex; flex-direction:column; gap:22px; align-items:center}
+  .bar{width:100%; display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap;
+       font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+  .bar b{color:var(--fg); font-weight:600}
+  .face{width:100%; display:flex; flex-direction:column; gap:10px; align-items:center}
+  .eyebrow{width:100%; max-width:600px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); display:flex; justify-content:space-between}
+  .card-wrap{width:100%; max-width:600px}
+  svg.card{width:100%; height:auto; display:block; box-shadow:var(--shadow); border-radius:3px}
+  /* inside spread: three fold panels, scroll sideways like unfolding */
+  .inside{width:100%; max-width:600px; display:flex; gap:0; overflow-x:auto; scroll-snap-type:x mandatory; border-radius:3px; box-shadow:var(--shadow);
+          -webkit-overflow-scrolling:touch}
+  .inside svg{flex:0 0 100%; width:100%; height:auto; display:block; scroll-snap-align:start; box-shadow:none; border-radius:0}
+  .fold-dots{display:flex; gap:8px; justify-content:center}
+  .fold-dots button{width:34px; height:6px; border-radius:3px; border:0; background:var(--rule); cursor:pointer; padding:0}
+  .fold-dots button[aria-current="true"]{background:var(--fg)}
+  .fold-dots button:focus-visible{outline:2px solid #2F86CF; outline-offset:2px}
+  .note{max-width:600px; width:100%; font-size:12.5px; line-height:1.55; color:var(--muted); border-top:1px solid var(--rule); padding-top:14px}
+  .note b{color:var(--fg); font-weight:600}
+
+  /* ── Dock: language, sound, and what the tapped picture means ── */
+  .dock{position:sticky; bottom:0; width:100%; max-width:600px; margin-top:6px;
+        background:var(--dock); border:1px solid var(--rule); border-radius:10px; padding:10px 12px 12px;
+        display:flex; flex-direction:column; gap:10px; box-shadow:0 -6px 24px -12px rgba(0,0,0,.25)}
+  .dock-row{display:flex; align-items:center; justify-content:space-between; gap:12px}
+  .seg{display:inline-flex; border:1px solid var(--rule); border-radius:999px; overflow:hidden}
+  .seg button{font:inherit; font-size:11px; letter-spacing:.12em; text-transform:uppercase; padding:7px 14px; border:0; background:transparent; color:var(--fg); cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--fg); color:var(--bg)}
+  .seg button:focus-visible, .snd:focus-visible{outline:2px solid #2F86CF; outline-offset:2px}
+  .snd{display:inline-flex; align-items:center; gap:8px; font:inherit; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--fg);
+       background:transparent; border:1px solid var(--rule); border-radius:999px; padding:6px 12px 6px 10px; cursor:pointer}
+  .snd svg{width:16px; height:16px; display:block}
+  .snd[aria-pressed="true"]{background:var(--fg); color:var(--bg)}
+  .ro{font-size:15px; font-weight:600; color:var(--fg); text-wrap:balance; min-height:1.4em; line-height:1.35}
+  .ro.quiet{color:var(--muted); font-weight:500}
+
+  /* ── Card type ── */
+  .h-model{font-family:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif; font-weight:600; letter-spacing:.01em}
+  .h-code{font-family:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif; font-weight:700}
+  .cap,.cap-es,.tiny,.num,.big{font-family:'Archivo Narrow','Arial Narrow','Helvetica Neue',Arial,sans-serif; font-weight:700}
+  .tiny{font-weight:600}
+  .big{font-family:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif}
+
+  /* ── Panels: tappable ── */
+  .panel{cursor:pointer}
+  .panel .panel-bg{transition:fill .25s ease}
+  .panel:hover .panel-bg, .panel:focus-visible .panel-bg{fill:#E4E4DC}
+  .panel:focus{outline:none}
+  .panel:focus-visible .panel-bg, .panel.is-on .panel-bg{stroke:#2F86CF; stroke-width:2.5}
+  @media (prefers-reduced-motion: no-preference){
+    .panel:hover .arrow, .panel:focus-visible .arrow, .panel.is-on .arrow{animation:breathe 1.1s ease-in-out infinite}
+  }
+  @keyframes breathe{0%,100%{opacity:1}50%{opacity:.45}}
+
+  @media print{
+    body{background:#fff}
+    .bar,.note,.dock,.eyebrow,.fold-dots{display:none}
+    .stage{padding:0; max-width:none; gap:0}
+    .face{page:front}
+    .face.face-inside{page:inside}
+    .card-wrap{max-width:none; page-break-after:always}
+    svg.card{width:5.5in; box-shadow:none; border-radius:0}
+    .inside{max-width:none; overflow:visible; box-shadow:none; border-radius:0; width:16.5in}
+    .inside svg{flex:0 0 5.5in; width:5.5in}
+    @page front{size:5.5in 11.7in; margin:0}
+    @page inside{size:16.5in 11.7in; margin:0}
+  }
+</style>
+
+<div class="stage">
+  <div class="bar"><span><b>Seat Pocket Safety Series</b> · Card 01</span><span>Orbiter-7/9 · full card</span></div>
+
+  <div class="face face-front">
+    <div class="eyebrow"><span>Front</span><span>Fold panel 1 of 4</span></div>
+    <div class="card-wrap" id="front"></div>
+  </div>
+
+  <div class="face face-inside">
+    <div class="eyebrow"><span>Inside</span><span>Unfolds to three panels · swipe sideways</span></div>
+    <div class="inside" id="inside" tabindex="0" aria-label="Inside spread, three panels"></div>
+    <div class="fold-dots" id="dots" role="tablist" aria-label="Inside panels"></div>
+  </div>
+
+  <div class="dock" id="dock">
+    <div class="dock-row">
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="es" aria-pressed="false">Español</button>
+      </div>
+      <button type="button" class="snd" id="snd" aria-pressed="false">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path class="snd-wave" d="M11 5.5q2 2.5 0 5M12.8 3.5q3.2 4.5 0 9" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
+        <span id="snd-label">Sound off</span>
+      </button>
+    </div>
+    <div class="ro quiet" id="ro" aria-live="polite">Tap a picture.</div>
+  </div>
+
+  
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════════
+   SAFETY-CARD KIT  v0.2  — hand-built SVG system
+   Figure rig: HEAD UNITS, y-up, pelvis at origin, angles absolute (0 = right, 90 = up).
+   Panels/props: px, y-down.
+   ═══════════════════════════════════════════════════════════════════════════ */
+const D2R = Math.PI/180;
+const f3 = n => (+n).toFixed(3).replace(/\.?0+$/,'');
+const P = (x,y,a,l) => [x+Math.cos(a*D2R)*l, y+Math.sin(a*D2R)*l];
+const polyline = pts => pts.map((p,i)=>(i?'L':'M')+f3(p[0])+' '+f3(p[1])).join(' ');
+const arcPts = (cx,cy,r,a0,a1,n=18)=>{const o=[];for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*D2R;o.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);}return o;};
+const shade = (hex,k)=>{ const n=parseInt(hex.slice(1),16); const r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  return '#'+[r,g,b].map(v=>Math.min(255,Math.round(v*k)).toString(16).padStart(2,'0')).join(''); };
+let clipN=0;
+const esc = t => t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+
+/* Inks — sampled from the B737 card */
+const INK='#232323', RED='#E5404F', TILE_Y='#F6EC58', TILE_B='#3E8FD3', NUM_B='#2F86CF',
+      NO_RED='#E2263B', OKG='#2E9E4C', PANEL='#D9D9D1', CREAM='#EDE9D8', YEL='#F1E86E',
+      SEAT='#EFEFEA', SEAT_SH='#C9C9C1', SEAT_LN='#8A8A83', WALL='#E6E6E0', METAL='#BFC3C7',
+      SUIT='#F4F4EF', SUIT_BOOT='#B4B6B0', GLASS='#DCEAF4', SKY='#D5E9F6', SEA='#5FA3D6', SEA_DK='#3C7FB5',
+      GRASS='#5DAE55', GRASS_DK='#4A9247', FLAME='#F28C28', FLAME_Y='#F6D24A', SMOKE='#9A9A94', RAFT='#F2C21E';
+
+/* Passenger palettes — skin/hair vary; `accent` is the stripe on each spacesuit so kids can tell people apart */
+const PAL = {
+  a:{skin:'#F1C7A3', hair:'#4A2C1A', top:'#3F86C8', bottom:'#4A5470', shoe:'#2B2B2B', accent:'#3F86C8'},
+  b:{skin:'#C68A64', hair:'#2A1A12', top:'#3FAF9E', bottom:'#6B6B6B', shoe:'#2B2B2B', accent:'#E5404F'},
+  c:{skin:'#7C4A2D', hair:'#1F1510', top:'#5FA84B', bottom:'#3A3F5C', shoe:'#2B2B2B', accent:'#5FA84B'},
+  d:{skin:'#EFC3A0', hair:'#C48A3A', top:'#E39AB5', bottom:'#5B4A3A', shoe:'#2B2B2B', accent:'#E39AB5'},
+  e:{skin:'#D9A47E', hair:'#8A8A8A', top:'#8E6BB5', bottom:'#4A4A4A', shoe:'#2B2B2B', accent:'#8E6BB5'},
+  f:{skin:'#B77A57', hair:'#1F1510', top:'#E0B23A', bottom:'#3A3F5C', shoe:'#2B2B2B', accent:'#E0B23A'},
+  kid:{skin:'#F1C7A3', hair:'#6B3D1F', top:'#5FA84B', bottom:'#4A5470', shoe:'#2B2B2B', accent:'#3FAF9E'},
+  kid2:{skin:'#8C5A3C', hair:'#1F1510', top:'#E5404F', bottom:'#4A5470', shoe:'#2B2B2B', accent:'#F28C28'},
+};
+
+/* Base poses. Arms/legs: [upper, lower(, foot)] absolute degrees, or {to:[x,y], bend:±1} for IK. */
+const POSE = {
+  stand: {torso:90,  head:0,  width:0.66, nearArm:[-82,-86],  farArm:[-98,-94],  nearLeg:[-88,-90,0],  farLeg:[-93,-90,0]},
+  sit:   {torso:93,  head:0,  width:0.62, nearArm:[-62,-8],   farArm:[-70,-12],  nearLeg:[0,-88,0],    farLeg:[-5,-88,0]},
+  walk:  {torso:92,  head:0,  width:0.66, nearArm:[-112,-104],farArm:[-62,-34],  nearLeg:[-64,-84,0],  farLeg:[-116,-128,-12]},
+  run:   {torso:72,  head:14, width:0.66, nearArm:[-48,6],    farArm:[-128,-160],nearLeg:[-48,-108,-20],farLeg:[-128,-152,-30]},
+  /* on your back, knees up, feet on the rest — how every capsule seats you */
+  supine:{torso:160, head:-4, width:0.62, nearArm:[190,110],  farArm:[195,115],  nearLeg:[70,-22,58],  farLeg:[66,-26,58]},
+  float: {torso:34,  head:8,  width:0.64, nearArm:[60,20],    farArm:[150,180],  nearLeg:[200,212,140],farLeg:[210,224,150]},
+};
+/* point on the supine body: `along` the torso from the pelvis, `fwd` toward the belly side */
+const sup=(along,fwd,T=160)=>{const b=P(0,0,T,along); return [b[0]+Math.cos((T-90)*D2R)*fwd, b[1]+Math.sin((T-90)*D2R)*fwd];};
+
+/* Two-bone IK → absolute angles. bend=+1: elbow leads (hands to lap buckle); bend=-1: elbow trails (reach up). */
+function ik2(org,target,l1,l2,bend=1){
+  const dx=target[0]-org[0], dy=target[1]-org[1];
+  let d=Math.hypot(dx,dy); d=Math.min(d,l1+l2-0.001); d=Math.max(d,Math.abs(l1-l2)+0.001);
+  const base=Math.atan2(dy,dx);
+  const a=Math.acos((l1*l1+d*d-l2*l2)/(2*l1*d));
+  const a1=base+bend*a;
+  const ex=org[0]+Math.cos(a1)*l1, ey=org[1]+Math.sin(a1)*l1;
+  const a2=Math.atan2(target[1]-ey,target[0]-ex);
+  return [a1/D2R,a2/D2R];
+}
+
+/* A limb = polyline stroked twice: ink outline under a flat fill. Round caps do the joints. */
+function limb(pts,w,fill,ol=0.035){
+  const d=polyline(pts);
+  return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${f3(w+2*ol)}" stroke-linecap="round" stroke-linejoin="round"/>`+
+         `<path d="${d}" fill="none" stroke="${fill}" stroke-width="${f3(w)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+
+function hairSvg(style,col){
+  const pts=[]; const R=(a,k)=>[0.4*k*Math.cos(a*D2R),0.5*k*Math.sin(a*D2R)];
+  const arc=(a0,a1,k)=>{const n=16; for(let i=0;i<=n;i++) pts.push(R(a0+(a1-a0)*i/n,k));};
+  let extra='';
+  switch(style){
+    case 'bob':   arc(38,200,1.1); pts.push([-0.5,-0.42],[-0.3,-0.5],[-0.27,-0.12],[-0.05,0.18],[0.2,0.27]); break;
+    case 'curly': arc(30,215,1.12); pts.push([-0.3,-0.06],[-0.05,0.18],[0.2,0.27]);
+                  for(let a=35;a<=215;a+=18){const q=R(a,1.13); extra+=`<circle cx="${f3(q[0])}" cy="${f3(q[1])}" r="0.1" fill="${col}" stroke="${INK}" stroke-width="0.03"/>`;} break;
+    case 'bald':  arc(125,205,1.05); pts.push([-0.33,-0.02],[-0.22,0.22]); break;
+    case 'bun':   arc(40,200,1.07); pts.push([-0.3,-0.02],[-0.05,0.18],[0.2,0.27]);
+                  extra+=`<circle cx="-0.44" cy="0.3" r="0.17" fill="${col}" stroke="${INK}" stroke-width="0.03"/>`; break;
+    default:      arc(40,205,1.07); pts.push([-0.3,-0.02],[-0.05,0.18],[0.2,0.27]);
+  }
+  return extra+`<path d="${polyline(pts)} Z" fill="${col}" stroke="${INK}" stroke-width="0.035" stroke-linejoin="round"/>`;
+}
+
+/* Bubble helmet drawn in the head's own frame (+x = face, +y = crown). r in head units. */
+function helmetHU(r,visor,accent){
+  const back=polyline(arcPts(0,0,r,90,270))+' Z', front=polyline(arcPts(0,0,r,-90,90))+' Z';
+  let s=`<path d="${back}" fill="${SUIT}" stroke="${INK}" stroke-width="0.035"/>`;
+  s+=`<path d="${polyline(arcPts(0,0,r*0.8,112,248))}" fill="none" stroke="${accent}" stroke-width="0.09"/>`;
+  if(visor==='down'){
+    s+=`<path d="${front}" fill="${GLASS}" fill-opacity="0.38" stroke="${INK}" stroke-width="0.035"/>`;
+    s+=`<path d="${polyline(arcPts(0,0,r*0.78,18,62))}" fill="none" stroke="#fff" stroke-width="0.07" stroke-linecap="round" opacity="0.9"/>`;
+  } else if(visor==='up'){
+    const outer=arcPts(0,0,r*1.18,30,150), inner=arcPts(0,0,r*0.98,150,30);
+    s+=`<path d="${polyline(outer.concat(inner))} Z" fill="${GLASS}" fill-opacity="0.62" stroke="${INK}" stroke-width="0.035"/>`;
+  }
+  s+=`<circle cx="0" cy="0" r="${f3(r)}" fill="none" stroke="${INK}" stroke-width="0.04"/>`;
+  s+=`<ellipse cx="0" cy="${f3(-r)}" rx="${f3(r*0.6)}" ry="${f3(r*0.15)}" fill="${METAL}" stroke="${INK}" stroke-width="0.03"/>`;
+  return s;
+}
+
+/* ── THE FIGURE ──────────────────────────────────────────────────────────── */
+function figure(o){
+  const s=o.scale||40, f=o.facing||1, ox=o.x, oy=o.y;
+  const p=Object.assign({}, o.base||POSE.stand, o.pose||{});
+  const suit=o.suit===undefined?(p.suit||null):o.suit;   // {visor:'down'|'up'|'none', collar:bool}
+  const pal0=Object.assign({}, PAL.a, o.pal||{});
+  const pal=suit?Object.assign({},pal0,{top:SUIT,bottom:SUIT,shoe:SUIT_BOOT}):pal0;
+  const k=p.kid?0.72:1;
+  /* ~6.3-head figure — the card's people are near-realistic, not chibi */
+  const L={ua:1.05*k, fa:0.95*k, th:1.4*k, sh:1.3*k, ft:0.5*k, torso:1.9*k, neck:0.25*k};
+  const T=p.torso, w=p.width;
+  const fwd=T-90, fv=[Math.cos(fwd*D2R),Math.sin(fwd*D2R)];
+  const off=(pt,q)=>[pt[0]+fv[0]*q, pt[1]+fv[1]*q];
+  const hipC=[0,0], shC=P(0,0,T,L.torso), neckTop=P(shC[0],shC[1],T,L.neck);
+  const HA=T+p.head, headC=P(neckTop[0],neckTop[1],HA,0.48);
+  const shF=off(shC,0.48*w), shB=off(shC,-0.48*w), hipF=off(hipC,0.42*w), hipB=off(hipC,-0.42*w);
+  const nearSh=off(shC,0.1), farSh=off(shC,-0.1), nearHip=off(hipC,0.08), farHip=off(hipC,-0.08);
+  const chest=off(P(0,0,T,L.torso*0.66),0.34*w), belly=off(P(0,0,T,L.torso*0.32),0.4*w), port=off(P(0,0,T,L.torso*0.12),0.46*w);
+  const ang=(spec,org,defBend)=>Array.isArray(spec)?spec:ik2(org,spec.to,L.ua,L.fa,spec.bend??defBend);
+  const nA_=ang(p.nearArm,nearSh,-1), fA_=ang(p.farArm,farSh,-1);
+  const arm=(org,a)=>{const e=P(org[0],org[1],a[0],L.ua); const wr=P(e[0],e[1],a[1],L.fa); const h=P(wr[0],wr[1],a[1],0.14); return {e,wr,h};};
+  const leg=(org,a)=>{const kn=P(org[0],org[1],a[0],L.th); const an=P(kn[0],kn[1],a[1],L.sh); const fa=a[2]??0;
+    const heel=P(an[0],an[1]-0.1,fa,-0.12); const toe=P(an[0],an[1]-0.1,fa,L.ft); return {kn,an,heel,toe};};
+  const nA=arm(nearSh,nA_), fA=arm(farSh,fA_), nL=leg(nearHip,p.nearLeg), fL=leg(farHip,p.farLeg);
+  const dk=c=>shade(c,0.82);
+  const hand=(A,far)=>{const skin=suit?(far?dk(SUIT):SUIT):(far?dk(pal.skin):pal.skin);
+    let h=`<circle cx="${f3(A.h[0])}" cy="${f3(A.h[1])}" r="0.17" fill="${skin}" stroke="${INK}" stroke-width="0.035"/>`;
+    if(suit) h+=`<circle cx="${f3(A.wr[0])}" cy="${f3(A.wr[1])}" r="0.12" fill="none" stroke="${pal.accent}" stroke-width="0.07"/>`;
+    return h;};
+  const armSvg=(org,A,far)=>{const top=far?dk(pal.top):pal.top; return limb([org,A.e,A.wr],0.3,top)+hand(A,far);};
+  const legSvg=(org,Lg,far)=>{const pants=far?dk(pal.bottom):pal.bottom, shoe=far?dk(pal.shoe):pal.shoe;
+    return limb([org,Lg.kn,Lg.an],0.4,pants)+limb([Lg.heel,Lg.toe],0.28,shoe);};
+  const td=polyline([hipB,shB,shF,hipF])+' Z';
+  const torso=`<path d="${td}" fill="${pal.top}" stroke="${INK}" stroke-width="0.27" stroke-linejoin="round"/>`+
+              `<path d="${td}" fill="${pal.top}" stroke="${pal.top}" stroke-width="0.2" stroke-linejoin="round"/>`;
+  const neck=limb([shC,neckTop],0.26,pal.skin);
+  const eyes = p.eyes==='closed'
+    ? `<path d="M0.12 0.09 L0.23 0.09" stroke="${INK}" stroke-width="0.035" fill="none" stroke-linecap="round"/>`
+    : `<circle cx="0.17" cy="0.1" r="0.045" fill="${INK}"/>`;
+  const mouth = p.mouth==='closed' ? `<path d="M0.12 -0.22 L0.3 -0.22" stroke="${INK}" stroke-width="0.03" fill="none" stroke-linecap="round"/>`
+                                   : `<path d="M0.2 -0.26 L0.32 -0.23" stroke="${INK}" stroke-width="0.03" fill="none" stroke-linecap="round"/>`;
+  const face=eyes+
+    `<path d="M0.09 0.23 L0.25 0.2" stroke="${INK}" stroke-width="0.03" fill="none" stroke-linecap="round"/>`+
+    `<path d="M0.36 0.04 L0.45 -0.05 L0.35 -0.09" stroke="${INK}" stroke-width="0.03" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`+mouth;
+  const ear=`<ellipse cx="-0.08" cy="-0.02" rx="0.07" ry="0.1" fill="${pal.skin}" stroke="${INK}" stroke-width="0.03"/>`;
+  const headInner=`<ellipse cx="0" cy="0" rx="0.4" ry="0.5" fill="${pal.skin}" stroke="${INK}" stroke-width="0.035"/>`+ear+hairSvg(p.hair||'short',pal.hair)+face;
+  const headT=`translate(${f3(headC[0])} ${f3(headC[1])}) rotate(${f3(HA-90)})`;
+  const head=`<g transform="${headT}">${headInner}</g>`;
+  /* suit dressing: chest stripe, umbilical port, helmet */
+  let suitSvg='';
+  if(suit){
+    const a=off(P(0,0,T,L.torso*0.78),-0.4*w), b=off(P(0,0,T,L.torso*0.78),0.4*w);
+    suitSvg+=`<path d="${polyline([a,b])}" stroke="${pal.accent}" stroke-width="0.16" fill="none"/>`;
+    suitSvg+=`<circle cx="${f3(chest[0])}" cy="${f3(chest[1])}" r="0.11" fill="${METAL}" stroke="${INK}" stroke-width="0.035"/>`;
+    suitSvg+=`<circle cx="${f3(port[0])}" cy="${f3(port[1])}" r="0.13" fill="${METAL}" stroke="${INK}" stroke-width="0.035"/><circle cx="${f3(port[0])}" cy="${f3(port[1])}" r="0.05" fill="${INK}"/>`;
+    if(suit.collar){ /* inflated flotation collar around the neck */
+      const cpts=arcPts(0,0,1,0,360,24).map(q=>[neckTop[0]+q[0]*0.62*Math.cos(0)-0, neckTop[1]+q[1]*0.34]);
+      suitSvg+=`<g transform="translate(${f3(neckTop[0])} ${f3(neckTop[1]-0.05)}) rotate(${f3(T-90)})"><ellipse cx="0" cy="0" rx="0.72" ry="0.36" fill="${RAFT}" stroke="${INK}" stroke-width="0.035"/><ellipse cx="0" cy="0.02" rx="0.3" ry="0.14" fill="${pal.skin}" stroke="${INK}" stroke-width="0.03"/></g>`;
+    }
+    if(suit.visor!=='none') suitSvg+=`<g transform="${headT}">${helmetHU(0.7*(k<1?1.0:1),suit.visor||'down',pal.accent)}</g>`;
+  }
+  const pts={hip:hipC,sh:shC,shF,shB,hipF,hipB,neckTop,head:headC,chest,belly,port,nearHand:nA.h,farHand:fA.h,nearElbow:nA.e,nearKnee:nL.kn,farKnee:fL.kn,nearAnkle:nL.an,nearToe:nL.toe,L,T,fv};
+  const overlay=o.overlay?o.overlay(pts):'';
+  const behind=o.behind?o.behind(pts):'';
+  const svg=`<g class="fig" transform="translate(${f3(ox)} ${f3(oy)}) scale(${f3(f*s)} ${f3(-s)})">`+
+    behind+armSvg(farSh,fA,true)+legSvg(farHip,fL,true)+neck+torso+head+suitSvg+overlay+legSvg(nearHip,nL,false)+armSvg(nearSh,nA,false)+`</g>`;
+  const px=q=>[ox+f*q[0]*s, oy-q[1]*s];
+  return {svg,px,pts,s,f};
+}
+
+/* Five-point harness, drawn in figure space via overlay. Works at any torso angle. */
+function harness(pts,o={}){
+  const b=o.buckle||pts.belly;
+  const strap=(a,bq,w=0.15)=>`<path d="${polyline([a,bq])}" stroke="${INK}" stroke-width="${f3(w)}" fill="none" stroke-linecap="round"/>`+
+                              `<path d="${polyline([a,bq])}" stroke="#4C4C4C" stroke-width="${f3(w*0.55)}" fill="none" stroke-linecap="round"/>`;
+  const fv=pts.fv;
+  const shoulder=[pts.shB[0]+0.1*fv[0]+0.02, pts.shB[1]+0.1*fv[1]];
+  const shoulder2=[pts.shF[0]-0.14*fv[0], pts.shF[1]-0.14*fv[1]];
+  let s=strap(shoulder,b)+strap(shoulder2,b);
+  s+=strap([pts.hipB[0]+0.1*fv[0],pts.hipB[1]+0.1*fv[1]+0.1],b,0.17)+strap([pts.hipF[0]+0.5*fv[0],pts.hipF[1]+0.5*fv[1]],b,0.17);
+  s+=`<rect x="${f3(b[0]-0.19)}" y="${f3(b[1]-0.15)}" width="0.38" height="0.3" rx="0.05" fill="${METAL}" stroke="${INK}" stroke-width="0.035"/>`+
+     `<circle cx="${f3(b[0])}" cy="${f3(b[1])}" r="0.065" fill="${RED}"/>`;
+  return s;
+}
+/* "puff" strokes around a body — the suit inflating */
+function puff(pts,n=10,r=1.0){
+  const c=[pts.chest[0]-0.2,pts.chest[1]-0.3]; let s='';
+  for(let i=0;i<n;i++){const a=(i/n)*360+10; const p0=P(c[0],c[1],a,r), p1=P(c[0],c[1],a,r+0.22);
+    s+=`<path d="${polyline([p0,p1])}" stroke="${INK}" stroke-width="0.045" stroke-linecap="round"/>`;}
+  return s;
+}
+
+/* ── PROPS (px space) ───────────────────────────────────────────────────── */
+/* Reclined launch couch under a supine figure: back plate along the torso, pan under the thighs, rest under the shins */
+function couch(fig){
+  const T=fig.pts.T, fv=fig.pts.fv, hip=[0,0];
+  const back=[-fv[0]*0.62,-fv[1]*0.62];
+  const backTop=[P(0,0,T,2.95)[0]+back[0], P(0,0,T,2.95)[1]+back[1]];
+  const kn=fig.pts.nearKnee, an=fig.pts.nearAnkle, toe=fig.pts.nearToe;
+  const perp=(a,b,d)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy); return [dy/l*d,-dx/l*d];};
+  const u1=perp(hip,kn,0.62), u2=perp(kn,an,0.62);
+  const kneeU=[kn[0]+u1[0],kn[1]+u1[1]], ankleU=[an[0]+u2[0],an[1]+u2[1]], toeU=[toe[0]+u2[0]+0.2,toe[1]+u2[1]];
+  const pts=[backTop,back,kneeU,ankleU,toeU].map(fig.px);
+  const d=polyline(pts);
+  const post=fig.px([back[0]+0.6,back[1]-0.3]);
+  return `<path d="M${f3(post[0])} ${f3(post[1])} v${f3(1.3*fig.s)}" stroke="${SEAT_LN}" stroke-width="${f3(0.16*fig.s)}"/>`+
+         `<path d="${d}" fill="none" stroke="${SEAT_LN}" stroke-width="${f3(0.4*fig.s)}" stroke-linecap="round" stroke-linejoin="round"/>`+
+         `<path d="${d}" fill="none" stroke="${SEAT_SH}" stroke-width="${f3(0.32*fig.s)}" stroke-linecap="round" stroke-linejoin="round"/>`+
+         `<circle cx="${f3(pts[0][0])}" cy="${f3(pts[0][1])}" r="${f3(0.3*fig.s)}" fill="${SEAT_SH}" stroke="${SEAT_LN}" stroke-width="1.2"/>`;
+}
+/* Upright seat (side view) — used in the raft/orbit scenes where a bench is enough */
+function seat(x,y,s,f=1,o={}){
+  const X=q=>f3(x+f*q*s), Y=q=>f3(y-q*s);
+  const backPath=`<path d="M${X(-0.62)} ${Y(-0.24)} L${X(-0.92)} ${Y(2.55)} Q${X(-0.95)} ${Y(3.0)} ${X(-0.62)} ${Y(3.0)} L${X(-0.4)} ${Y(2.95)} Q${X(-0.24)} ${Y(2.7)} ${X(-0.42)} ${Y(2.3)} L${X(-0.28)} ${Y(-0.24)} Z" fill="${SEAT}" stroke="${SEAT_LN}" stroke-width="1.4" stroke-linejoin="round"/>`;
+  const pan=`<path d="M${X(-0.68)} ${Y(-0.24)} L${X(1.3)} ${Y(-0.24)} Q${X(1.44)} ${Y(-0.24)} ${X(1.44)} ${Y(-0.4)} L${X(1.44)} ${Y(-0.56)} Q${X(1.44)} ${Y(-0.72)} ${X(1.3)} ${Y(-0.72)} L${X(-0.68)} ${Y(-0.72)} Z" fill="${SEAT}" stroke="${SEAT_LN}" stroke-width="1.4" stroke-linejoin="round"/>`;
+  const base=`<rect x="${f3(Math.min(+X(-0.3),+X(0.8)))}" y="${Y(-0.72)}" width="${f3(1.1*s)}" height="${f3(1.3*s)}" fill="${SEAT_SH}" stroke="${SEAT_LN}" stroke-width="1.2"/>`;
+  return {back:backPath+pan+base, front:''};
+}
+/* Coiled hose from (x0,y0) to (x1,y1) */
+function hose(x0,y0,x1,y1,coils=6,amp=3.2){
+  const n=coils*8, pts=[]; const dx=x1-x0, dy=y1-y0, L=Math.hypot(dx,dy)||1, nx=-dy/L, ny=dx/L;
+  for(let i=0;i<=n;i++){const t=i/n; const a=(t<0.1||t>0.9)?0:amp; const off=Math.sin(t*coils*2*Math.PI)*a;
+    pts.push([x0+dx*t+nx*off, y0+dy*t+ny*off]);}
+  const d=polyline(pts);
+  return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/>`;
+}
+/* Capsule, nose up. (cx, baseY) = centre of the heat shield; h = height. */
+function capsule(cx,y,h,o={}){
+  const nw=0.2*h, bw=0.5*h;
+  let s='';
+  if(o.trunk){ s+=`<rect x="${f3(cx-bw*0.86)}" y="${f3(y)}" width="${f3(bw*1.72)}" height="${f3(h*0.55)}" fill="${SUIT}" stroke="${INK}" stroke-width="1.4"/>`;
+    s+=`<rect x="${f3(cx-bw*0.86)}" y="${f3(y+h*0.08)}" width="${f3(bw*1.72)}" height="${f3(h*0.06)}" fill="${INK}" opacity=".6"/>`; }
+  if(o.flame){ const fy=y+(o.trunk?h*0.55:0);
+    s+=`<path d="M${f3(cx-bw*0.4)} ${f3(fy)} Q${f3(cx)} ${f3(fy+h*o.flame)} ${f3(cx+bw*0.4)} ${f3(fy)} Z" fill="${FLAME}"/><path d="M${f3(cx-bw*0.2)} ${f3(fy)} Q${f3(cx)} ${f3(fy+h*o.flame*0.6)} ${f3(cx+bw*0.2)} ${f3(fy)} Z" fill="${FLAME_Y}"/>`; }
+  s+=`<path d="M${f3(cx-nw)} ${f3(y-h)} L${f3(cx+nw)} ${f3(y-h)} L${f3(cx+bw)} ${f3(y-h*0.16)} Q${f3(cx+bw)} ${f3(y)} ${f3(cx+bw*0.86)} ${f3(y)} L${f3(cx-bw*0.86)} ${f3(y)} Q${f3(cx-bw)} ${f3(y)} ${f3(cx-bw)} ${f3(y-h*0.16)} Z" fill="${o.fill||SUIT}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  s+=`<path d="M${f3(cx-bw*0.98)} ${f3(y-h*0.1)} L${f3(cx+bw*0.98)} ${f3(y-h*0.1)}" stroke="${INK}" stroke-width="1"/>`;
+  s+=`<rect x="${f3(cx-bw*0.9)}" y="${f3(y-h*0.1)}" width="${f3(bw*1.8)}" height="${f3(h*0.1)}" fill="#6B6B66"/>`;
+  if(o.windows!==false){ s+=`<circle cx="${f3(cx-nw*0.55)}" cy="${f3(y-h*0.74)}" r="${f3(h*0.045)}" fill="${GLASS}" stroke="${INK}" stroke-width="1"/><circle cx="${f3(cx+nw*0.55)}" cy="${f3(y-h*0.74)}" r="${f3(h*0.045)}" fill="${GLASS}" stroke="${INK}" stroke-width="1"/>`; }
+  if(o.sideThrust){ for(const sgn of [-1,1]){ const px=cx+sgn*bw*0.72, py=y-h*0.42;
+    s+=`<path d="M${f3(px)} ${f3(py)} l${f3(sgn*h*0.16)} ${f3(h*0.26)} l${f3(-sgn*h*0.1)} ${f3(-h*0.02)} Z" fill="${FLAME}"/>`; } }
+  if(o.chutes){ const top=y-h; const cy=top-h*1.1; const R=h*0.42;
+    for(const dx of [-R*1.1,0,R*1.1]){ const c=cx+dx;
+      s+=`<path d="M${f3(c-R)} ${f3(cy)} A${f3(R)} ${f3(R)} 0 0 1 ${f3(c+R)} ${f3(cy)} Z" fill="${FLAME}" stroke="${INK}" stroke-width="1.2"/>`;
+      s+=`<path d="M${f3(c-R)} ${f3(cy)} L${f3(cx)} ${f3(top)} M${f3(c+R)} ${f3(cy)} L${f3(cx)} ${f3(top)} M${f3(c)} ${f3(cy)} L${f3(cx)} ${f3(top)}" stroke="${INK}" stroke-width="0.8" fill="none"/>`; } }
+  if(o.hatchA){ /* side hatch outline on the near slope */
+    const hx=cx-bw*0.62, hy=y-h*0.5; s+=`<g transform="rotate(-14 ${f3(hx)} ${f3(hy)})"><rect x="${f3(hx-h*0.075)}" y="${f3(hy-h*0.13)}" width="${f3(h*0.15)}" height="${f3(h*0.26)}" rx="${f3(h*0.04)}" fill="none" stroke="${INK}" stroke-width="1.4"/><circle cx="${f3(hx)}" cy="${f3(hy-h*0.04)}" r="${f3(h*0.03)}" fill="${GLASS}" stroke="${INK}" stroke-width="1"/></g>`; }
+  if(o.hatchB){ s+=`<circle cx="${f3(cx)}" cy="${f3(y-h+h*0.05)}" r="${f3(nw*0.7)}" fill="none" stroke="${INK}" stroke-width="1.4"/>`; }
+  return s;
+}
+/* Sea: band from y down to y+h with a wavy top */
+function sea(x,y,w,h,o={}){
+  const pts=[]; const n=Math.ceil(w/12);
+  for(let i=0;i<=n;i++){const px=x+(w*i)/n; pts.push([px, y+Math.sin(i*1.6)*2.2]);}
+  const top=polyline(pts);
+  let s=`<path d="${top} L${f3(x+w)} ${f3(y+h)} L${f3(x)} ${f3(y+h)} Z" fill="${SEA}"/><path d="${top}" fill="none" stroke="${SEA_DK}" stroke-width="1.6"/>`;
+  for(let k=1;k<=2;k++){ const yy=y+h*0.3*k; const p2=[]; for(let i=0;i<=n;i++){const px=x+(w*i)/n; p2.push([px, yy+Math.sin(i*1.6+k)*2]);} s+=`<path d="${polyline(p2)}" fill="none" stroke="${SEA_DK}" stroke-width="1" opacity=".5"/>`; }
+  return s;
+}
+function sky(w,h,groundY){ return `<rect width="${w}" height="${h}" fill="${SKY}"/>`+(groundY!==undefined?`<rect y="${groundY}" width="${w}" height="${h-groundY}" fill="${GRASS}"/><rect y="${groundY}" width="${w}" height="4" fill="${GRASS_DK}"/>`:''); }
+function wallBg(w,h,o={}){ return `<rect width="${w}" height="${h}" fill="${WALL}"/>`+(o.ceil!==false?`<rect width="${w}" height="10" fill="${SEAT}" stroke="${SEAT_LN}" stroke-width="1"/>`:''); }
+/* Side hatch seen from inside: rounded door with porthole and a handle bar. open=true → shows the outside through it */
+function hatch(x,y,w,h,o={}){
+  let s='';
+  if(o.open){ const cid='hc'+(++clipN); s+=`<clipPath id="${cid}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${f3(w*0.16)}"/></clipPath>`;
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${f3(w*0.16)}" fill="${SKY}"/>`;
+    if(o.outside===SEA) s+=`<g clip-path="url(#${cid})">${sea(x-4,y+h*0.58,w+8,h*0.45)}</g>`;
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${f3(w*0.16)}" fill="none" stroke="${INK}" stroke-width="1.4"/>`;
+    s+=`<rect x="${f3(x-2)}" y="${f3(y-8)}" width="${f3(w+4)}" height="8" fill="${SEAT}" stroke="${INK}" stroke-width="1.2"/>`; }
+  else { s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${f3(w*0.16)}" fill="${SEAT}" stroke="${INK}" stroke-width="1.4"/>`;
+    s+=`<circle cx="${f3(x+w/2)}" cy="${f3(y+h*0.3)}" r="${f3(w*0.16)}" fill="${o.win||GLASS}" stroke="${INK}" stroke-width="1.2"/>`;
+    s+=`<rect x="${f3(x+w*0.28)}" y="${f3(y+h*0.6)}" width="${f3(w*0.44)}" height="${f3(h*0.07)}" rx="3" fill="${METAL}" stroke="${INK}" stroke-width="1.2"/>`; }
+  return s;
+}
+/* Raft: yellow ring on water, seen from slightly above */
+function raft(cx,cy,w,o={}){
+  const h=w*0.42;
+  return `<ellipse cx="${cx}" cy="${cy}" rx="${f3(w/2)}" ry="${f3(h/2)}" fill="${RAFT}" stroke="${INK}" stroke-width="1.4"/>`+
+         `<ellipse cx="${cx}" cy="${f3(cy-2)}" rx="${f3(w/2-w*0.13)}" ry="${f3(h/2-w*0.1)}" fill="#E0B21A" stroke="${INK}" stroke-width="1"/>`+
+         (o.canopy?`<path d="M${f3(cx-w*0.3)} ${f3(cy-4)} Q${f3(cx)} ${f3(cy-w*0.5)} ${f3(cx+w*0.3)} ${f3(cy-4)}" fill="${FLAME}" stroke="${INK}" stroke-width="1.2"/>`:'');
+}
+/* Launch tower: lattice column with a crew-access arm to the right */
+function tower(x,y,w,h,o={}){
+  let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${SEAT}" stroke="${SEAT_LN}" stroke-width="1.4"/>`;
+  for(let yy=y+10;yy<y+h;yy+=16){ s+=`<path d="M${x} ${f3(yy)} L${f3(x+w)} ${f3(yy+8)} M${f3(x+w)} ${f3(yy)} L${x} ${f3(yy+8)}" stroke="${SEAT_LN}" stroke-width="0.8"/>`; }
+  if(o.arm){ s+=`<rect x="${f3(x+w)}" y="${f3(o.arm.y)}" width="${f3(o.arm.w)}" height="6" fill="${SEAT}" stroke="${SEAT_LN}" stroke-width="1.2"/>`;
+    s+=`<path d="M${f3(x+w)} ${f3(o.arm.y-14)} H${f3(x+w+o.arm.w)}" stroke="${SEAT_LN}" stroke-width="1.6"/>`;
+    for(let xx=x+w+8;xx<x+w+o.arm.w;xx+=12) s+=`<path d="M${f3(xx)} ${f3(o.arm.y-14)} V${f3(o.arm.y)}" stroke="${SEAT_LN}" stroke-width="1"/>`; }
+  return s;
+}
+/* Slidewire basket: a wire from (x0,y0) to (x1,y1) and a basket at t */
+function slidewire(x0,y0,x1,y1,t){
+  const bx=x0+(x1-x0)*t, by=y0+(y1-y0)*t;
+  return `<path d="M${x0} ${y0} L${x1} ${y1}" stroke="${INK}" stroke-width="1.6"/>`+
+         `<path d="M${f3(bx)} ${f3(by)} l-6 12 h30 l-6 -12" fill="none" stroke="${INK}" stroke-width="1.4"/>`+
+         `<rect x="${f3(bx-14)}" y="${f3(by+12)}" width="46" height="26" rx="4" fill="${RAFT}" stroke="${INK}" stroke-width="1.4"/>`+
+         `<path d="M${f3(bx-8)} ${f3(by+18)} h34 M${f3(bx-8)} ${f3(by+26)} h34" stroke="${INK}" stroke-width="0.9"/>`;
+}
+/* Small sign box with a lamp — "FLOAT" light */
+function signLamp(x,y,on,label){
+  return `<g transform="translate(${x} ${y})"><rect width="58" height="30" rx="4" fill="${on?OKG:'#7A7A74'}" stroke="${INK}" stroke-width="1.4"/>`+
+    `<text class="tiny" x="29" y="19" font-size="10" fill="#fff" text-anchor="middle" letter-spacing="1">${label}</text>`+
+    (on?`<path d="M-6 6 l-6 -4 M-6 15 h-8 M-6 24 l-6 4 M64 6 l6 -4 M64 15 h8 M64 24 l6 4" stroke="${OKG}" stroke-width="2" stroke-linecap="round"/>`:'')+`</g>`;
+}
+
+/* ── ARROWS ─────────────────────────────────────────────────────────────── */
+function arrow(x1,y1,x2,y2,o={}){
+  const w=o.w??6, hl=o.hl??12, hw=o.hw??15;
+  const a=Math.atan2(y2-y1,x2-x1), L=Math.hypot(x2-x1,y2-y1), c=Math.cos(a), s=Math.sin(a);
+  const pt=(l,t)=>[x1+c*l-s*t, y1+s*l+c*t];
+  const Q=[pt(0,-w/2),pt(L-hl,-w/2),pt(L-hl,-hw/2),pt(L,0),pt(L-hl,hw/2),pt(L-hl,w/2),pt(0,w/2)];
+  return `<path class="arrow" d="${polyline(Q)} Z" fill="${RED}" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/>`;
+}
+function arrowCurve(d,bx,by,angDeg,o={}){
+  const w=o.w??6, hl=o.hl??12, hw=o.hw??15, a=angDeg*D2R, c=Math.cos(a), s=Math.sin(a);
+  const pt=(l,t)=>[bx+c*l-s*t, by+s*l+c*t];
+  const head=[pt(-1,-hw/2),pt(hl,0),pt(-1,hw/2)];
+  return `<g class="arrow"><path d="${d}" fill="none" stroke="#fff" stroke-width="${w+2.2}" stroke-linecap="round"/>`+
+    `<path d="${d}" fill="none" stroke="${RED}" stroke-width="${w}" stroke-linecap="butt"/>`+
+    `<path d="${polyline(head)} Z" fill="${RED}" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/></g>`;
+}
+
+/* ── CHROME: tiles, prohibition, panels, numbers, captions ──────────────── */
+function tile(x,y,sz,icon,o={}){
+  return `<g transform="translate(${x} ${y})"><rect x="0" y="0" width="${sz}" height="${sz}" rx="${f3(sz*0.13)}" fill="${o.fill||TILE_Y}" stroke="${o.stroke||TILE_B}" stroke-width="${f3(sz*0.075)}"/>`+
+    `<g transform="scale(${f3(sz/100)})">${icon}</g></g>`;
+}
+function forbid(x,y,sz,icon){
+  const r=sz/2, sw=sz*0.11;
+  return `<g transform="translate(${x} ${y})"><circle cx="${r}" cy="${r}" r="${f3(r-sw/2)}" fill="#fff" stroke="${NO_RED}" stroke-width="${f3(sw)}"/>`+
+    `<g transform="scale(${f3(sz/100)})">${icon}</g>`+
+    `<path d="M${f3(r-r*0.62)} ${f3(r-r*0.62)} L${f3(r+r*0.62)} ${f3(r+r*0.62)}" stroke="${NO_RED}" stroke-width="${f3(sw)}" stroke-linecap="butt"/></g>`;
+}
+/* A row of tiles across W. ≥4 items fill the width; ≤3 sit left at 74 so a caption can ride alongside. */
+function tileRow(x,y,W,items){
+  const n=items.length; let size,gap;
+  if(n>=4){ size=Math.min(84,(W-(n-1)*14)/n); gap=(W-n*size)/(n-1); } else { size=74; gap=14; }
+  let s=''; items.forEach((it,i)=>{ const xx=x+i*(size+gap); s+= it.forbid?forbid(xx,y,size,it.forbid):tile(xx,y,size,it.tile,it); });
+  return {svg:s,size,endX:x+n*size+(n-1)*gap,bottom:y+size};
+}
+function panel(x,y,w,h,content,o={}){
+  const id='clip'+(++clipN);
+  const say=o.say?` data-en="${esc(o.say[0])}" data-es="${esc(o.say[1])}"`:'';
+  return `<g class="panel" tabindex="0" role="button"${say} aria-label="${o.say?esc(o.say[0]):'illustration'}" transform="translate(${x} ${y})"><clipPath id="${id}"><rect width="${w}" height="${h}"/></clipPath>`+
+    `<rect class="panel-bg" width="${w}" height="${h}" fill="${o.bg||PANEL}"/><g clip-path="url(#${id})">${content(w,h)}</g>`+
+    (o.num?numTab(-3,-3,o.num):'')+`</g>`;
+}
+function numTab(x,y,n){
+  return `<g transform="translate(${x} ${y})"><rect width="18" height="18" fill="${NUM_B}"/><text class="num" x="9" y="14" font-size="13" fill="#fff" text-anchor="middle">${n}</text></g>`;
+}
+function caption(x,y,en,es,o={}){
+  const fs=o.size??10.5, lh=fs*1.18; let out='', yy=y;
+  const line=(t,cls)=>{ out+=`<text class="${cls}" x="${x}" y="${f3(yy)}" font-size="${fs}" fill="${INK}">${t}</text>`; yy+=lh; };
+  [].concat(en).forEach(t=>line(t,'cap')); [].concat(es).forEach(t=>line(t,'cap-es'));
+  return out;
+}
+function label(x,y,t,o={}){ return `<text class="tiny" x="${x}" y="${y}" font-size="${o.size??7.5}" fill="${o.fill||INK}" ${o.anchor?`text-anchor="${o.anchor}"`:''} ${o.weight?`font-weight="${o.weight}"`:''}>${t}</text>`; }
+function bigLetter(x,y,t,col){ return `<text class="big" x="${x}" y="${y}" font-size="40" font-weight="700" fill="${col}">${t}</text>`; }
+function okBadge(x,y){ return `<g transform="translate(${x} ${y})"><circle r="11" fill="#fff" stroke="${OKG}" stroke-width="3"/><text class="tiny" y="3.5" font-size="8.5" text-anchor="middle" fill="${INK}">OK</text></g>`; }
+function sect(x,y,w,h){ return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${CREAM}"/>`; }
+
+/* ── ICONS (100×100, black silhouettes like the card's own tiles) ───────── */
+const rocketSil = (x,y,sc,rot,o={}) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${sc})">`+
+  `<path d="M0 -30 Q11 -16 11 6 L11 20 L-11 20 L-11 6 Q-11 -16 0 -30 Z" fill="${o.fill||INK}"/>`+
+  `<path d="M-11 8 L-21 24 L-11 24 Z M11 8 L21 24 L11 24 Z" fill="${o.fill||INK}"/>`+
+  (o.flame?`<path d="M-6 21 Q0 ${34+o.flame} 6 21 Z" fill="${o.fill||INK}"/>`:'')+
+  (o.window?`<circle cx="0" cy="-4" r="3.6" fill="${TILE_Y}"/>`:'')+`</g>`;
+const capSil = (x,y,sc,o={}) => `<g transform="translate(${x} ${y}) scale(${sc})">`+
+  `<path d="M-6 -18 H6 L15 6 Q15 10 12 10 H-12 Q-15 10 -15 6 Z" fill="${o.fill||INK}"/>`+
+  (o.window?`<circle cx="0" cy="-8" r="2.6" fill="${TILE_Y}"/>`:'')+
+  (o.chutes?`<path d="M-26 -40 A13 13 0 0 1 0 -40 Z M0 -40 A13 13 0 0 1 26 -40 Z" fill="${o.fill||INK}"/><path d="M-26 -40 L0 -18 L0 -40 M26 -40 L0 -18" stroke="${o.fill||INK}" stroke-width="1.6" fill="none"/>`:'')+
+  (o.flame?`<path d="M-8 11 Q0 ${22+o.flame} 8 11 Z" fill="${o.fill||INK}"/>`:'')+`</g>`;
+const manSil = (x,y,sc,o={}) => `<g transform="translate(${x} ${y}) scale(${sc})"><circle cx="0" cy="-22" r="7" fill="${o.fill||INK}"/>`+
+  `<path d="M-6 -13 H6 L8 6 H-8 Z" fill="${o.fill||INK}"/><path d="M-4 6 L-6 26 M4 6 L6 26 M-6 -10 L-16 4 M6 -10 L16 4" stroke="${o.fill||INK}" stroke-width="4.5" stroke-linecap="round"/></g>`;
+const suitSil = (x,y,sc,o={}) => `<g transform="translate(${x} ${y}) scale(${sc})"><circle cx="0" cy="-24" r="10" fill="#fff" stroke="${INK}" stroke-width="2.5"/>`+
+  `<path d="M0 -34 A10 10 0 0 1 0 -14 Z" fill="${GLASS}" stroke="${INK}" stroke-width="1.5"/>`+
+  `<path d="M-9 -12 H9 L11 10 H-11 Z" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M-5 10 L-6 28 M5 10 L6 28 M-9 -9 L-18 4 M9 -9 L18 4" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`+
+  `<path d="M-5 10 L-6 28 M5 10 L6 28 M-9 -9 L-18 4 M9 -9 L18 4" stroke="${INK}" stroke-width="2.5" stroke-linecap="round" fill="none"/>`+
+  `<path d="M-5 10 L-6 28 M5 10 L6 28 M-9 -9 L-18 4 M9 -9 L18 4" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>`+
+  (o.collar?`<ellipse cx="0" cy="-12" rx="15" ry="5" fill="${RAFT}" stroke="${INK}" stroke-width="1.5"/>`:'')+`</g>`;
+const ICON = {
+  ground: `<rect x="0" y="66" width="100" height="34" fill="${GRASS}"/><rect x="0" y="66" width="100" height="6" fill="${GRASS_DK}"/>`,
+  waterBg: `<rect x="0" y="62" width="100" height="38" fill="${SEA}"/><path d="M0 63 q6 -4 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0" fill="none" stroke="${SEA_DK}" stroke-width="2.4"/>`,
+  pad(){ return this.ground+`<rect x="30" y="70" width="40" height="5" fill="#fff"/>`+
+    `<path d="M22 70 V22 H28 V70 M22 30 H36 M22 42 H36 M22 54 H36" stroke="${INK}" stroke-width="3" fill="none"/>`+
+    rocketSil(50,46,0.82,0,{window:true})+`<rect x="34" y="66" width="32" height="5" fill="#fff"/>`; },
+  liftoff(){ return this.ground+`<rect x="8" y="70" width="30" height="4" fill="#fff"/>`+rocketSil(58,38,0.85,28,{window:true,flame:8})+
+    `<circle cx="24" cy="62" r="6" fill="${INK}"/><circle cx="34" cy="66" r="4" fill="${INK}"/>`; },
+  landing(){ return this.waterBg+capSil(50,56,0.95,{window:true,chutes:true}); },
+  belt(){ return `<path d="M4 58 Q22 52 38 58" stroke="${INK}" stroke-width="12" fill="none" stroke-linecap="round"/>`+
+    `<path d="M62 58 Q78 52 96 58" stroke="${INK}" stroke-width="12" fill="none" stroke-linecap="round"/>`+
+    `<rect x="36" y="46" width="28" height="24" rx="3" fill="${METAL}" stroke="${INK}" stroke-width="2.5"/>`+
+    `<rect x="52" y="54" width="10" height="8" fill="${INK}"/>`+
+    arrow(8,32,38,32,{w:7,hl:12,hw:16})+arrow(92,32,62,32,{w:7,hl:12,hw:16}); },
+  bang(){ return `<text x="22" y="66" font-size="64" font-family="Archivo, Helvetica, Arial" font-weight="700" fill="${RED}" text-anchor="middle">!</text>`+
+    rocketSil(64,56,1.0,48,{window:true}); },
+  suitCheck(){ return suitSil(40,52,1.25)+`<path d="M70 26 l6 -6 M74 42 h8 M70 58 l6 6" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`+
+    `<circle cx="80" cy="82" r="11" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M80 82 L86 76" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`; },
+  walkway(){ return this.ground+`<rect x="6" y="14" width="18" height="54" fill="${INK}"/><rect x="24" y="30" width="34" height="5" fill="${INK}"/><path d="M24 22 H58" stroke="${INK}" stroke-width="2"/>`+
+    rocketSil(70,44,0.85,0,{window:true})+manSil(38,24,0.45,{fill:'#fff'})+manSil(38,24,0.36); },
+  slidewire(){ return this.ground+`<rect x="6" y="10" width="16" height="58" fill="${INK}"/><path d="M22 18 L92 66" stroke="${INK}" stroke-width="2.5"/>`+
+    `<path d="M50 37 l-4 8 h16 l-4 -8" fill="none" stroke="${INK}" stroke-width="2"/><rect x="42" y="45" width="24" height="14" rx="3" fill="${INK}"/>`+
+    `<circle cx="54" cy="49" r="3" fill="${TILE_Y}"/>`+arrow(60,26,84,44,{w:5,hl:9,hw:12}); },
+  noLoose(){ return `<g transform="rotate(-18 50 50)"><rect x="26" y="30" width="26" height="36" rx="3" fill="#fff" stroke="${INK}" stroke-width="3"/>`+
+    `<path d="M32 30 V22 H40" stroke="${INK}" stroke-width="3" fill="none"/><rect x="30" y="40" width="18" height="12" fill="${INK}"/></g>`+
+    `<circle cx="70" cy="62" r="11" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="66" cy="59" r="1.8" fill="${INK}"/><circle cx="73" cy="64" r="1.8" fill="${INK}"/><circle cx="70" cy="57" r="1.4" fill="${INK}"/>`+
+    `<path d="M14 72 Q20 68 26 72 M62 26 Q68 22 74 26" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`; },
+  suitPuff(){ return `<text x="12" y="30" font-size="20" font-family="Archivo, Helvetica, Arial" font-weight="700" fill="${INK}">O<tspan font-size="13" baseline-shift="sub">2</tspan></text>`+
+    suitSil(58,56,1.2)+`<path d="M30 40 l-6 -4 M28 56 h-8 M30 72 l-6 4 M86 40 l6 -4 M88 56 h8 M86 72 l6 4" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`; },
+  visorUp(){ return `<circle cx="48" cy="58" r="27" fill="#fff" stroke="${INK}" stroke-width="3"/>`+
+    `<path d="M48 31 A27 27 0 0 1 48 85 Q36 58 48 31 Z" fill="none" stroke="${INK}" stroke-width="2.5" stroke-dasharray="3 3"/>`+
+    `<path d="M50 30 A28 28 0 0 1 78 50" stroke="${INK}" stroke-width="7" fill="none" stroke-linecap="round"/>`+
+    `<circle cx="56" cy="54" r="2.4" fill="${INK}"/><path d="M62 58 L66 61 L62 64" stroke="${INK}" stroke-width="2" fill="none"/>`+
+    `<rect x="33" y="83" width="30" height="8" rx="2" fill="${INK}"/>`; },
+  floatMan(){ return `<g transform="rotate(-70 50 50)">${manSil(50,50,1.1)}</g><path d="M10 22 h14 M8 32 h10 M12 78 h14 M8 68 h10" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`; },
+  rail(){ return `<rect x="10" y="26" width="80" height="9" rx="4" fill="${INK}"/><path d="M30 26 V14 M70 26 V14" stroke="${INK}" stroke-width="4"/>`+
+    `<circle cx="50" cy="44" r="10" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M40 44 Q36 66 44 84 M60 44 Q64 66 56 84" stroke="${INK}" stroke-width="3" fill="none"/>`+
+    `<path d="M22 84 q14 -10 28 0 M50 84 q14 -10 28 0" stroke="${INK}" stroke-width="3" fill="none"/>`; },
+  splash(){ return this.waterBg+capSil(50,64,1.0,{window:true})+`<path d="M18 52 q4 -6 8 0 M74 52 q4 -6 8 0" stroke="${INK}" stroke-width="2" fill="none"/>`; },
+  landLand(){ return this.ground+`<g transform="rotate(70 50 60)">${capSil(50,60,0.95,{window:true})}</g><path d="M22 60 q6 -8 12 0 M64 40 q6 -8 12 0" stroke="${INK}" stroke-width="2" fill="none"/>`; },
+  capAway(){ return `<rect x="38" y="52" width="24" height="44" fill="${INK}"/><path d="M38 60 L28 74 H38 M62 60 L72 74 H62" fill="${INK}"/>`+
+    capSil(50,32,0.85,{window:true})+`<path d="M36 22 l-8 8 M64 22 l8 8" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`+arrow(82,50,82,14,{w:5,hl:9,hw:12}); },
+  chutes(){ return capSil(50,70,0.9,{window:true,chutes:true}); },
+  exitRun(){ return `<rect x="0" y="0" width="100" height="100" rx="8" fill="${OKG}"/><rect x="8" y="8" width="84" height="84" rx="4" fill="#fff"/><rect x="58" y="14" width="26" height="72" rx="3" fill="${OKG}"/>`+
+    `<g transform="translate(36 52) rotate(12)"><circle cx="0" cy="-24" r="7" fill="${INK}"/><path d="M-5 -14 H6 L9 6 H-6 Z" fill="${INK}"/><path d="M-4 6 L-14 22 M5 6 L10 26 M-4 -12 L-16 -2 M6 -12 L18 -4" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g>`+
+    `<text x="14" y="90" font-size="9" font-family="Archivo, Arial" font-weight="700" fill="${OKG}">EXIT</text>`; },
+  noFlame(){ return `<rect x="34" y="42" width="20" height="46" rx="3" fill="#fff" stroke="${INK}" stroke-width="3"/><rect x="40" y="36" width="8" height="8" fill="${INK}"/>`+
+    `<path d="M44 34 Q30 20 44 8 Q40 22 52 18 Q56 30 44 34 Z" fill="${FLAME}" stroke="${INK}" stroke-width="2"/><path d="M60 62 l8 -4 M62 74 h10" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`; },
+  collar(){ return suitSil(50,56,1.25,{collar:true}); },
+  raftIcon(){ return this.waterBg+`<ellipse cx="50" cy="56" rx="34" ry="14" fill="${RAFT}" stroke="${INK}" stroke-width="2.5"/><ellipse cx="50" cy="54" rx="22" ry="7" fill="${INK}"/>`+manSil(50,38,0.5); },
+  wc(){ return `<rect x="0" y="0" width="100" height="100" rx="8" fill="${TILE_B}"/>`+
+    `<g fill="#fff"><circle cx="32" cy="22" r="8"/><rect x="24" y="32" width="16" height="30" rx="3"/><rect x="25" y="60" width="6" height="22"/><rect x="33" y="60" width="6" height="22"/>`+
+    `<circle cx="68" cy="22" r="8"/><path d="M60 32 H76 L84 64 H52 Z"/><rect x="62" y="62" width="5" height="20"/><rect x="71" y="62" width="5" height="20"/></g>`+
+    `<rect x="49" y="12" width="2" height="76" fill="#fff"/>`; },
+};
+</script>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════════
+   CARD 01 — ORBITER-7/9 — scenes
+   Each scene = (w,h) => svg in panel-local px, clipped by panel().
+   Real where real exists: suits, supine couches, umbilicals, slidewire baskets,
+   launch escape, wait-for-the-knock. Straight face everywhere.
+   ═══════════════════════════════════════════════════════════════════════════ */
+POSE.supine.nearArm={to:sup(1.05,0.62),bend:-1};
+POSE.supine.farArm={to:sup(1.2,0.55),bend:-1};
+const VD={visor:'down'}, VU={visor:'up'};
+const toHU=(fx,fy,s,f,px)=>[(px[0]-fx)/(f*s),(fy-px[1])/s];
+
+/* supine passenger in a launch couch */
+function supineFig(x,y,sc,o={}){
+  const fig=figure({x,y,scale:sc,facing:o.f||1,pal:o.pal||PAL.a,base:POSE.supine,pose:o.pose||{},suit:o.suit===undefined?VD:o.suit,overlay:o.overlay});
+  return {svg:couch(fig)+fig.svg,fig};
+}
+/* head-and-shoulders close-up: place by head centre */
+function bust(hx,hy,sc,o={}){
+  const k=o.pose&&o.pose.kid?0.72:1;
+  const y=hy+(2.15*k+0.48)*sc;
+  const fig=figure({x:hx,y,scale:sc,facing:o.f||1,pal:o.pal||PAL.a,base:o.base||POSE.stand,pose:o.pose||{},suit:o.suit===undefined?VD:o.suit,overlay:o.overlay});
+  return fig;
+}
+/* speech bubble */
+function bubble(x,y,w,h){ return `<path d="M${x} ${y} h${w} v${h} h${f3(-w*0.55)} l-8 9 v-9 h${f3(-w*0.45)} z" fill="#fff" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/>`; }
+function slashCircle(cx,cy,r){ return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${NO_RED}" stroke-width="${f3(r*0.22)}"/><path d="M${f3(cx-r*0.62)} ${f3(cy-r*0.62)} L${f3(cx+r*0.62)} ${f3(cy+r*0.62)}" stroke="${NO_RED}" stroke-width="${f3(r*0.22)}"/>`; }
+function porthole(cx,cy,r,inner){ return `<clipPath id="ph${cx}${cy}"><circle cx="${cx}" cy="${cy}" r="${f3(r-3)}"/></clipPath><circle cx="${cx}" cy="${cy}" r="${r}" fill="${SEAT}" stroke="${INK}" stroke-width="1.6"/><g clip-path="url(#ph${cx}${cy})">${inner}</g><circle cx="${cx}" cy="${cy}" r="${f3(r-3)}" fill="none" stroke="${INK}" stroke-width="1.2"/>`; }
+function boat(x,y,w){ return `<path d="M${x} ${y} h${w} l${f3(-w*0.14)} ${f3(w*0.18)} h${f3(-w*0.72)} z" fill="#EFEFEA" stroke="${INK}" stroke-width="1.3"/><rect x="${f3(x+w*0.35)}" y="${f3(y-w*0.16)}" width="${f3(w*0.3)}" height="${f3(w*0.16)}" fill="${SEAT_SH}" stroke="${INK}" stroke-width="1.2"/><rect x="${f3(x+w*0.1)}" y="${f3(y-w*0.06)}" width="${f3(w*0.25)}" height="${f3(w*0.06)}" fill="${RED}"/>`; }
+function heli(x,y,s){ return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="18" ry="9" fill="#EFEFEA" stroke="${INK}" stroke-width="1.4"/><path d="M14 -2 L44 -8 L44 -1 L16 3" fill="#EFEFEA" stroke="${INK}" stroke-width="1.2"/><path d="M0 -9 V-14 M-30 -14 H30" stroke="${INK}" stroke-width="2"/><path d="M-10 9 L-12 15 M10 9 L12 15 M-16 15 H16" stroke="${INK}" stroke-width="1.6"/><circle cx="-6" cy="-1" r="3" fill="${GLASS}" stroke="${INK}" stroke-width="1"/></g>`; }
+function rocketBody(cx,y,w,h){ return `<rect x="${f3(cx-w/2)}" y="${y}" width="${w}" height="${h}" fill="${SUIT}" stroke="${INK}" stroke-width="1.4"/><path d="M${f3(cx-w/2)} ${f3(y+h*0.7)} l${f3(-w*0.45)} ${f3(h*0.3)} h${f3(w*0.45)} M${f3(cx+w/2)} ${f3(y+h*0.7)} l${f3(w*0.45)} ${f3(h*0.3)} h${f3(-w*0.45)}" fill="${SUIT}" stroke="${INK}" stroke-width="1.4"/><rect x="${f3(cx-w/2)}" y="${f3(y+h*0.12)}" width="${w}" height="${f3(h*0.04)}" fill="${INK}" opacity=".5"/>`; }
+
+/* ───────────── FRONT · S1 · Before launch ───────────── */
+function scSuitCheck(w,h){
+  const fig=figure({x:w*0.42,y:h-10,scale:20,facing:1,pal:PAL.c,base:POSE.stand,suit:VU,
+    pose:{hair:'short',nearArm:[-55,-30],farArm:[-125,-150]},overlay:p=>puff(p,10,1.15)});
+  let s=fig.svg;
+  const hp=fig.px(fig.pts.nearHand);
+  s+=okBadge(hp[0]+16,hp[1]-14);
+  s+=`<circle cx="${w-26}" cy="34" r="16" fill="#fff" stroke="${INK}" stroke-width="1.6"/><path d="M${w-26} 34 L${w-16} 26" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="M${w-38} 26 l2 2 M${w-26} 20 v3 M${w-14} 26 l-2 2" stroke="${INK}" stroke-width="1.2"/>`;
+  s+=arrow(w-26,56,w-26,74,{w:4,hl:8,hw:10});
+  return s;
+}
+function scWalkway(w,h){
+  let s=sky(w,h,h-14);
+  s+=tower(4,10,26,h-24,{arm:{y:72,w:96}});
+  s+=rocketBody(w-14,58,26,h-72)+capsule(w-14,58,44,{windows:true});
+  const fig=figure({x:72,y:72,scale:12,facing:1,pal:PAL.d,base:POSE.walk,suit:VU,pose:{hair:'bob'}});
+  s+=fig.svg;
+  s+=arrow(40,48,100,48,{w:5,hl:9,hw:12});
+  return s;
+}
+function scSlidewire(w,h){
+  let s=sky(w,h,h-14);
+  s+=tower(4,6,24,h-20);
+  s+=`<rect x="28" y="26" width="30" height="5" fill="${SEAT}" stroke="${SEAT_LN}" stroke-width="1.2"/>`;
+  s+=slidewire(30,30,w-6,h-30,0.34);
+  s+=`<rect x="${w-42}" y="${h-38}" width="36" height="24" rx="3" fill="#8E8E86" stroke="${INK}" stroke-width="1.2"/><rect x="${w-30}" y="${h-30}" width="12" height="16" fill="${INK}"/>`;
+  const fig=figure({x:40,y:26,scale:11,facing:1,pal:PAL.f,base:POSE.run,suit:VU,pose:{hair:'curly'}});
+  s+=fig.svg;
+  s+=arrow(84,56,116,80,{w:5,hl:9,hw:12});
+  return s;
+}
+
+/* ───────────── FRONT · S2 · Launch & landing ───────────── */
+function scLieBack(w,h){
+  const {svg,fig}=supineFig(w*0.55,h*0.7,32,{pal:PAL.b,pose:{hair:'curly'}});
+  let s=svg;
+  const hd=fig.px(fig.pts.head), kn=fig.px(fig.pts.nearKnee);
+  s+=arrowCurve(`M${f3(hd[0]+62)} ${f3(hd[1]-44)} Q${f3(hd[0]+10)} ${f3(hd[1]-60)} ${f3(hd[0]-18)} ${f3(hd[1]-26)}`,hd[0]-18,hd[1]-26,128);
+  s+=arrow(kn[0]+6,kn[1]+44,kn[0]+2,kn[1]+14,{w:5,hl:10,hw:12});
+  return s;
+}
+function scHarness(w,h){
+  const {svg,fig}=supineFig(w*0.55,h*0.72,32,{pal:PAL.d,pose:{hair:'bob'},overlay:p=>harness(p)});
+  let s=svg;
+  const b=fig.px(fig.pts.belly);
+  s+=arrow(b[0]-34,b[1]-52,b[0]-8,b[1]-16,{w:5,hl:10,hw:12});
+  s+=arrow(b[0]+44,b[1]-44,b[0]+12,b[1]-14,{w:5,hl:10,hw:12});
+  s+=arrow(b[0]+50,b[1]+26,b[0]+16,b[1]+8,{w:5,hl:10,hw:12});
+  /* buckle inset */
+  s+=`<circle cx="${w-32}" cy="30" r="24" fill="#fff" stroke="${INK}" stroke-width="1.2"/><g transform="translate(${w-52} 10) scale(0.4)">${ICON.belt()}</g>`;
+  return s;
+}
+function scHose(w,h){
+  const {svg,fig}=supineFig(w*0.56,h*0.74,24,{pal:PAL.e,pose:{nearArm:{to:sup(0.35,0.7),bend:-1}}});
+  const port=fig.px(fig.pts.port);
+  let s=hose(w*0.88,h+2,port[0]-1,port[1]+2,6,2.6)+svg;
+  s+=arrow(port[0]+22,port[1]-30,port[0]+6,port[1]-8,{w:5,hl:9,hw:12});
+  return s;
+}
+function scVisor(w,h){
+  const fig=bust(w*0.42,58,46,{pal:PAL.a,pose:{hair:'short',nearArm:{to:[0.78,2.78],bend:-1}},suit:VD});
+  let s=fig.svg;
+  const hd=fig.px(fig.pts.head);
+  s+=arrowCurve(`M${f3(hd[0]+6)} ${f3(hd[1]-52)} Q${f3(hd[0]+46)} ${f3(hd[1]-48)} ${f3(hd[0]+44)} ${f3(hd[1]-6)}`,hd[0]+44,hd[1]-6,95,{w:5,hl:10,hw:12});
+  s+=`<path d="M${f3(hd[0]-34)} ${f3(hd[1]+38)} l-5 -6 M${f3(hd[0]-38)} ${f3(hd[1]+46)} h-7 M${f3(hd[0]+34)} ${f3(hd[1]+38)} l5 -6 M${f3(hd[0]+38)} ${f3(hd[1]+46)} h7" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
+  return s;
+}
+function scHeavy(w,h){
+  const {svg,fig}=supineFig(w*0.56,h*0.76,24,{pal:PAL.f,pose:{hair:'curly',eyes:'closed'}});
+  let s=svg;
+  const c=fig.px(fig.pts.chest), b=fig.px(fig.pts.belly), k=fig.px(fig.pts.nearKnee);
+  const dn=(p)=>arrow(p[0]+18,p[1]-46,p[0]+4,p[1]-12,{w:5,hl:9,hw:12});
+  s+=dn(c)+dn(b)+dn([k[0]+10,k[1]-4]);
+  s+=`<text class="big" x="8" y="24" font-size="18" fill="${RED}">3×</text>`;
+  return s;
+}
+
+/* ───────────── FRONT · S3 · Cabin pressure ───────────── */
+function scVisorLock(w,h){
+  const fig=bust(w*0.48,62,36,{pal:PAL.b,pose:{hair:'short',nearArm:{to:[0.62,2.4],bend:-1}},suit:VD});
+  let s=fig.svg;
+  const hd=fig.px(fig.pts.head);
+  s+=arrow(hd[0]+34,hd[1]-44,hd[0]+34,hd[1]-8,{w:5,hl:9,hw:12});
+  s+=`<circle cx="${f3(hd[0])}" cy="${f3(hd[1]+26)}" r="14" fill="none" stroke="${RED}" stroke-width="2.4"/>`;
+  return s;
+}
+function scSuitPuff(w,h){
+  const fig=figure({x:w*0.5,y:h-8,scale:22,facing:1,pal:PAL.c,base:POSE.stand,suit:VD,pose:{nearArm:[-50,-20],farArm:[-130,-160],nearLeg:[-80,-88,0],farLeg:[-100,-92,0]},overlay:p=>puff(p,12,1.25)});
+  return fig.svg+okBadge(w-18,18);
+}
+function scChildVisor(w,h){
+  const ax=w*0.3, ay=h-8, as_=18;
+  const kid=figure({x:w*0.72,y:h-8,scale:18,facing:-1,pal:PAL.kid,suit:VD,base:POSE.stand,pose:{kid:true,hair:'curly',nearArm:[-95,-85],farArm:[-85,-95]}});
+  const kh=kid.px(kid.pts.head);
+  const tgt=toHU(ax,ay,as_,1,[kh[0]-8,kh[1]-2]);
+  const adult=figure({x:ax,y:ay,scale:as_,facing:1,pal:PAL.c,suit:VD,base:POSE.stand,pose:{head:-14,hair:'bald',nearArm:{to:tgt,bend:1},farArm:[-110,-120]}});
+  let s=kid.svg+adult.svg;
+  s+=arrow(kh[0]+8,kh[1]-42,kh[0]+8,kh[1]-16,{w:4,hl:8,hw:10});
+  return s;
+}
+function scStayStrapped(w,h){
+  const {svg,fig}=supineFig(w*0.55,h*0.76,18,{pal:PAL.a,pose:{hair:'bob',nearArm:{to:sup(0.7,0.62),bend:-1}},overlay:p=>harness(p)});
+  const b=fig.px(fig.pts.belly);
+  let s=svg+arrow(b[0]+4,b[1]-40,b[0]+2,b[1]-12,{w:4,hl:8,hw:10});
+  s+=`<g transform="translate(${w-22} 22)"><circle r="13" fill="#fff" stroke="${INK}" stroke-width="1.6"/><path d="M0 -8 V0 L6 4" stroke="${INK}" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`;
+  return s;
+}
+
+/* ───────────── INSIDE L · In orbit ───────────── */
+function scGreenLight(w,h){
+  let s=wallBg(w,h)+signLamp(w/2-29,18,true,'FLOAT');
+  const {svg,fig}=supineFig(w*0.55,h*0.8,20,{pal:PAL.e,pose:{nearArm:{to:sup(0.55,0.66),bend:-1}},overlay:p=>harness(p)});
+  s+=svg;
+  const b=fig.px(fig.pts.belly);
+  s+=arrow(b[0]-6,b[1]-8,b[0]-26,b[1]-28,{w:4,hl:8,hw:10})+arrow(b[0]+6,b[1]-8,b[0]+24,b[1]-30,{w:4,hl:8,hw:10});
+  return s;
+}
+function scFloats(w,h){
+  let s=wallBg(w,h);
+  const fig=figure({x:w*0.36,y:h*0.62,scale:20,facing:1,pal:PAL.b,base:POSE.float,suit:VU,pose:{hair:'curly',nearArm:{to:[0.95,-0.05],bend:-1}}});
+  s+=fig.svg;
+  /* things adrift */
+  const drift=(x,y,inner)=>`<g transform="translate(${x} ${y})">${inner}<path d="M-14 -4 h6 M-14 3 h4 M14 -3 h-6 M14 4 h-4" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/></g>`;
+  s+=drift(w-40,30,`<rect x="-7" y="-4" width="14" height="8" rx="2" fill="#4A4A4A" stroke="${INK}" stroke-width="1"/>`);
+  s+=drift(w-28,84,`<path d="M-8 -3 h16 v6 h-16 z" fill="#fff" stroke="${INK}" stroke-width="1"/>`);
+  s+=drift(24,h-40,`<circle r="6" fill="#fff" stroke="${INK}" stroke-width="1.2"/>`);
+  /* pocket + Velcro */
+  const hp=fig.px(fig.pts.nearHand);
+  s+=`<rect x="${f3(hp[0]+10)}" y="${f3(hp[1]-10)}" width="20" height="14" rx="2" fill="${SUIT}" stroke="${INK}" stroke-width="1.2"/><path d="M${f3(hp[0]+10)} ${f3(hp[1]-6)} h20" stroke="${INK}" stroke-width="1.2"/>`;
+  s+=arrow(hp[0]+36,hp[1]-30,hp[0]+24,hp[1]-12,{w:4,hl:8,hw:10});
+  s+=`<rect x="${w-60}" y="${h-40}" width="44" height="22" rx="2" fill="#4A4A4A" stroke="${INK}" stroke-width="1.2"/><rect x="${w-64}" y="${h-18}" width="52" height="6" fill="#B8B8B0" stroke="${INK}" stroke-width="1"/>`;
+  return s;
+}
+function scRails(w,h){
+  let s=wallBg(w,h);
+  s+=`<rect x="10" y="26" width="${w-20}" height="8" rx="4" fill="${METAL}" stroke="${INK}" stroke-width="1.2"/><path d="M40 26 V16 M${w-40} 26 V16" stroke="${INK}" stroke-width="3"/>`;
+  const fx=w*0.28, fy=h*0.46, sc=20;
+  const railT=toHU(fx,fy,sc,1,[w*0.62,34]), railT2=toHU(fx,fy,sc,1,[w*0.5,34]);
+  const fig=figure({x:fx,y:fy,scale:sc,facing:1,pal:PAL.d,base:POSE.float,suit:VU,pose:{hair:'bob',torso:18,head:30,nearArm:{to:railT,bend:-1},farArm:{to:railT2,bend:-1},nearLeg:[196,202,120],farLeg:[206,212,130]}});
+  s+=fig.svg;
+  s+=arrow(w*0.7,50,w*0.92,50,{w:4,hl:8,hw:10});
+  /* foot loops on the far wall */
+  s+=`<path d="M${w*0.62} ${h-14} q12 12 24 0 M${w*0.8} ${h-14} q12 12 24 0" fill="none" stroke="${INK}" stroke-width="2.4"/>`;
+  return s;
+}
+
+/* ───────────── INSIDE L · Brace ───────────── */
+function scBraceAdult(w,h){
+  const {svg,fig}=supineFig(w*0.55,h*0.72,36,{pal:PAL.c,pose:{hair:'short',eyes:'closed',mouth:'closed',nearArm:{to:sup(1.75,0.45),bend:-1},farArm:{to:sup(1.4,0.55),bend:-1}},overlay:p=>harness(p)});
+  let s=svg;
+  const hd=fig.px(fig.pts.head), toe=fig.px(fig.pts.nearToe);
+  s+=arrow(hd[0]+34,hd[1]-26,hd[0]+8,hd[1]-6,{w:5,hl:10,hw:12});
+  s+=arrow(toe[0]-30,toe[1]-30,toe[0]-6,toe[1]-6,{w:5,hl:10,hw:12});
+  return s;
+}
+function scBraceChild(w,h){
+  const kid=supineFig(w*0.7,h*0.78,28,{pal:PAL.kid2,pose:{kid:true,hair:'curly',mouth:'closed',nearArm:{to:sup(1.2,0.4),bend:-1},farArm:{to:sup(1.0,0.4),bend:-1}},overlay:p=>harness(p)});
+  const kc=kid.fig.px(kid.fig.pts.chest);
+  const ax=w*0.2, ay=h*0.98, as_=26;
+  const tgt=toHU(ax,ay,as_,1,[kc[0]-4,kc[1]-8]);
+  const adult=figure({x:ax,y:ay,scale:as_,facing:1,pal:PAL.d,base:POSE.supine,suit:VD,pose:{hair:'bob',mouth:'closed',nearArm:{to:tgt,bend:-1},farArm:{to:sup(1.4,0.5),bend:-1}}});
+  let s=couch(adult)+adult.svg+kid.svg;
+  s+=arrow(kc[0]+30,kc[1]-40,kc[0]+8,kc[1]-14,{w:5,hl:10,hw:12});
+  return s;
+}
+function scQuiet(w,h){
+  const a=bust(70,44,30,{pal:PAL.b,pose:{hair:'short',mouth:'closed'},suit:VD});
+  const b=bust(w*0.62,44,30,{pal:PAL.e,pose:{hair:'bun'},suit:VD});
+  let s=a.svg+okBadge(118,30)+b.svg;
+  const bh=b.px(b.pts.head);
+  s+=bubble(bh[0]+30,bh[1]-30,52,30)+`<path d="M${f3(bh[0]+38)} ${f3(bh[1]-20)} h34 M${f3(bh[0]+38)} ${f3(bh[1]-12)} h24" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>`+slashCircle(bh[0]+56,bh[1]-15,26);
+  return s;
+}
+
+/* ───────────── INSIDE L · Launch escape ───────────── */
+function scAbort1(w,h){
+  let s=sky(w,h);
+  s+=rocketBody(w*0.5,h*0.55,30,h*0.5)+capsule(w*0.5,h*0.36,54,{trunk:true,sideThrust:true});
+  s+=arrow(w*0.82,h*0.6,w*0.82,h*0.14,{w:6,hl:11,hw:14});
+  s+=`<path d="M${w*0.5-15} ${h*0.55} h30" stroke="${INK}" stroke-width="1" stroke-dasharray="3 3"/>`;
+  return s;
+}
+function scAbort2(w,h){ let s=sky(w,h); s+=capsule(w*0.5,h*0.92,52,{chutes:true}); return s; }
+function scAbort3(w,h){
+  let s=sky(w,h)+sea(0,h*0.66,w,h*0.34);
+  s+=capsule(w*0.42,h*0.72,50,{});
+  s+=`<path d="M${w*0.42-46} ${h*0.66} q6 -10 12 0 M${w*0.42+34} ${h*0.66} q6 -10 12 0" stroke="${INK}" stroke-width="1.6" fill="none"/>`;
+  s+=boat(w-46,h*0.66,34);
+  return s;
+}
+function scWaitCrew(w,h){
+  const a=supineFig(w*0.28,h*0.86,20,{pal:PAL.a,pose:{hair:'short',nearArm:{to:sup(1.3,0.9),bend:-1}},overlay:p=>harness(p)});
+  const k=supineFig(w*0.7,h*0.9,20,{pal:PAL.kid,pose:{kid:true,hair:'curly'},overlay:p=>harness(p)});
+  let s=a.svg+k.svg;
+  const hp=a.fig.px(a.fig.pts.nearHand);
+  s+=okBadge(hp[0]+12,hp[1]-14);
+  s+=`<g transform="translate(${w-24} 24)"><circle r="13" fill="#fff" stroke="${INK}" stroke-width="1.6"/><path d="M0 -8 V0 L6 4" stroke="${INK}" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`;
+  return s;
+}
+
+/* ───────────── INSIDE C · Exits ───────────── */
+function scExitMap(w,h){
+  let s=`<rect width="${w}" height="${h}" fill="${SKY}"/>`;
+  const cx=w*0.5, by=h*0.94, H=h*0.62;
+  s+=capsule(cx,by,H,{hatchA:true,hatchB:true,trunk:false});
+  /* mirror hatch on the far side */
+  const bw=0.5*H, hx=cx+bw*0.62, hy=by-H*0.5;
+  s+=`<g transform="rotate(14 ${f3(hx)} ${f3(hy)})"><rect x="${f3(hx-H*0.075)}" y="${f3(hy-H*0.13)}" width="${f3(H*0.15)}" height="${f3(H*0.26)}" rx="${f3(H*0.04)}" fill="none" stroke="${INK}" stroke-width="1.4"/></g>`;
+  /* couches inside, dashed */
+  for(const dx of [-0.26,0,0.26]) s+=`<path d="M${f3(cx+dx*H-H*0.06)} ${f3(by-H*0.28)} l${f3(H*0.12)} ${f3(-H*0.08)}" stroke="${INK}" stroke-width="2" stroke-dasharray="3 2" opacity=".5"/>`;
+  s+=arrow(cx-bw*0.62,hy,cx-bw*0.62-52,hy+10,{w:6,hl:11,hw:14})+arrow(cx+bw*0.62,hy,cx+bw*0.62+52,hy+10,{w:6,hl:11,hw:14})+arrow(cx,by-H+H*0.05,cx,by-H-40,{w:6,hl:11,hw:14});
+  s+=bigLetter(cx-bw*0.62-92,hy+26,'A','#2F5D8A')+bigLetter(cx+bw*0.62+62,hy+26,'A','#2F5D8A')+bigLetter(cx+18,by-H-30,'B','#6B3F8A');
+  return s;
+}
+function scLookOutside(w,h){
+  let s='';
+  const r=24, y=h*0.42;
+  const fire=`<rect x="0" y="0" width="${w}" height="${h}" fill="${SKY}"/><path d="M${w*0.14-20} ${y+20} q6 -30 14 -10 q4 -20 12 -2 q6 -16 10 6 q6 -20 8 6 z" fill="${FLAME}"/><path d="M${w*0.14-12} ${y+20} q6 -18 10 -6 q4 -10 8 4 q4 -12 6 2 z" fill="${FLAME_Y}"/>`;
+  const fog=`<rect x="0" y="0" width="${w}" height="${h}" fill="${SKY}"/><g fill="${FLAME}" opacity=".85"><circle cx="${w*0.36-10}" cy="${y+6}" r="14"/><circle cx="${w*0.36+8}" cy="${y-4}" r="16"/><circle cx="${w*0.36+20}" cy="${y+10}" r="12"/></g>`;
+  const high=`<rect x="0" y="0" width="${w}" height="${h}" fill="${SKY}"/>${sea(0,y-16,w,h)}`;
+  s+=porthole(w*0.14,y,r,fire)+slashCircle(w*0.14,y,r+8);
+  s+=porthole(w*0.36,y,r,fog)+slashCircle(w*0.36,y,r+8);
+  s+=porthole(w*0.58,y,r,high)+slashCircle(w*0.58,y,r+8);
+  /* → hatch stays shut, wait */
+  s+=hatch(w*0.76,12,46,h-24,{});
+  s+=`<rect x="${f3(w*0.76-4)}" y="${f3(h*0.5-10)}" width="54" height="16" rx="3" fill="${RED}" stroke="#fff" stroke-width="1.2"/><text class="tiny" x="${f3(w*0.76+23)}" y="${f3(h*0.5+2)}" font-size="9" fill="#fff" text-anchor="middle">NO</text>`;
+  s+=`<g transform="translate(${w-22} 26)"><circle r="13" fill="#fff" stroke="${INK}" stroke-width="1.6"/><path d="M0 -8 V0 L6 4" stroke="${INK}" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`;
+  return s;
+}
+function scA1(w,h){
+  let s=wallBg(w,h);
+  s+=porthole(w-26,h*0.38,20,`<rect width="${w}" height="${h}" fill="${SKY}"/>${sea(0,h*0.42,w,h)}`);
+  const fig=bust(w*0.38,h*0.5,22,{pal:PAL.a,pose:{hair:'short',head:6},suit:VD});
+  s+=fig.svg+okBadge(w-26,h-20);
+  return s;
+}
+function scA2(w,h){
+  let s=wallBg(w,h)+hatch(w*0.42,18,44,h-30,{});
+  const fx=22, fy=h-4, sc=16;
+  const t=toHU(fx,fy,sc,1,[w*0.42+22,18+(h-30)*0.63]);
+  const fig=figure({x:fx,y:fy,scale:sc,facing:1,pal:PAL.b,base:POSE.stand,suit:VD,pose:{hair:'curly',nearArm:{to:t,bend:1},farArm:[-110,-120]}});
+  s+=fig.svg+arrow(w*0.42+40,18+(h-30)*0.63-26,w*0.42+40,18+(h-30)*0.63-4,{w:4,hl:8,hw:10});
+  return s;
+}
+function scA3(w,h){
+  let s=wallBg(w,h)+hatch(w*0.42,18,44,h-30,{open:true,outside:SEA});
+  const fx=20, fy=h-4, sc=16;
+  const fig=figure({x:fx,y:fy,scale:sc,facing:1,pal:PAL.c,base:POSE.stand,suit:VD,pose:{hair:'bald',torso:80,nearArm:[-20,-10],farArm:[-25,-15],nearLeg:[-70,-88,0],farLeg:[-110,-100,0]}});
+  s+=fig.svg+arrow(w*0.42+8,h*0.4,w*0.42+38,h*0.4,{w:5,hl:9,hw:12});
+  return s;
+}
+function scA4(w,h){
+  let s=wallBg(w,h)+hatch(w*0.36,16,48,h-28,{open:true,outside:SEA});
+  const fig=figure({x:w*0.3,y:h*0.62,scale:15,facing:1,pal:PAL.d,base:POSE.stand,suit:VD,pose:{hair:'bob',torso:15,head:20,nearArm:[-10,5],farArm:[-5,-15],nearLeg:[-140,-80,0],farLeg:[-165,-110,0]}});
+  s+=fig.svg+arrow(w*0.6,h*0.28,w*0.86,h*0.28,{w:5,hl:9,hw:12});
+  return s;
+}
+function scA5(w,h){
+  let s=sky(w,h)+sea(0,h*0.6,w,h*0.4);
+  s+=capsule(22,h*0.66,52,{windows:false});
+  s+=raft(w*0.66,h*0.66,52);
+  const fig=figure({x:w*0.62,y:h*0.62,scale:11,facing:1,pal:PAL.e,base:POSE.sit,suit:{visor:'down',collar:true},pose:{nearArm:[-40,-10],farArm:[-140,-170]}});
+  s+=fig.svg+arrow(w*0.7,h*0.34,w*0.94,h*0.34,{w:5,hl:9,hw:12});
+  return s;
+}
+function scB1(w,h){
+  let s=wallBg(w,h,{ceil:false});
+  const cx=w*0.5, cy=h*0.42, r=Math.min(w,h)*0.3;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${SEAT}" stroke="${INK}" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="${f3(r*0.36)}" fill="none" stroke="${INK}" stroke-width="3"/><path d="M${f3(cx-r*0.36)} ${cy} h${f3(r*0.72)} M${cx} ${f3(cy-r*0.36)} v${f3(r*0.72)}" stroke="${INK}" stroke-width="3"/>`;
+  s+=arrowCurve(`M${f3(cx+r*0.55)} ${f3(cy-r*0.3)} Q${f3(cx+r*0.75)} ${f3(cy+r*0.1)} ${f3(cx+r*0.5)} ${f3(cy+r*0.5)}`,cx+r*0.5,cy+r*0.5,140,{w:4,hl:8,hw:10});
+  s+=`<circle cx="${f3(cx-r*0.36)}" cy="${f3(cy+r*0.1)}" r="7" fill="${SUIT}" stroke="${INK}" stroke-width="1.2"/><path d="M${f3(cx-r*0.36)} ${f3(cy+r*0.1+7)} q-4 30 -8 ${f3(h-cy-r*0.1)}" stroke="${INK}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M${f3(cx-r*0.36)} ${f3(cy+r*0.1+7)} q-4 30 -8 ${f3(h-cy-r*0.1)}" stroke="${SUIT}" stroke-width="5.5" fill="none" stroke-linecap="round"/>`;
+  return s;
+}
+function scB2(w,h){
+  let s=wallBg(w,h,{ceil:false});
+  const cx=w*0.5, cy=h*0.42, r=Math.min(w,h)*0.3;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${SKY}" stroke="${INK}" stroke-width="1.6"/>`;
+  s+=`<ellipse cx="${f3(cx+r*0.7)}" cy="${cy}" rx="${f3(r*0.32)}" ry="${r}" fill="${SEAT}" stroke="${INK}" stroke-width="1.6"/>`;
+  s+=arrowCurve(`M${f3(cx-r*0.4)} ${f3(cy-r*1.2)} Q${f3(cx+r*0.6)} ${f3(cy-r*1.4)} ${f3(cx+r*1.2)} ${f3(cy-r*0.4)}`,cx+r*1.2,cy-r*0.4,60,{w:4,hl:8,hw:10});
+  return s;
+}
+function scB3(w,h){
+  let s=wallBg(w,h,{ceil:false});
+  for(let y=14;y<h;y+=18) s+=`<rect x="${w*0.5-16}" y="${y}" width="32" height="5" rx="2" fill="${METAL}" stroke="${INK}" stroke-width="1"/>`;
+  s+=`<path d="M${w*0.5-18} 0 V${h} M${w*0.5+18} 0 V${h}" stroke="${INK}" stroke-width="2"/>`;
+  const fig=figure({x:w*0.5-4,y:h-2,scale:15,facing:1,pal:PAL.a,base:POSE.stand,suit:VD,pose:{hair:'bob',nearArm:[100,80],farArm:[110,95],nearLeg:[-60,-100,0],farLeg:[-92,-90,0]}});
+  s+=fig.svg+arrow(w-16,h*0.6,w-16,h*0.2,{w:4,hl:8,hw:10});
+  return s;
+}
+function scB4(w,h){
+  let s=sky(w,h)+sea(0,h*0.66,w,h*0.34);
+  s+=capsule(w*0.42,h*0.9,70,{windows:false,hatchB:true});
+  const fig=figure({x:w*0.4,y:h*0.9-70+4,scale:11,facing:1,pal:PAL.b,base:POSE.sit,suit:{visor:'down',collar:true},pose:{hair:'curly',nearArm:[70,110],farArm:[-70,-20]}});
+  s+=fig.svg+boat(w-40,h*0.66,30);
+  return s;
+}
+function scMoveAway(w,h){
+  let s=sky(w,h)+sea(0,h*0.6,w,h*0.4);
+  s+=capsule(w*0.22,h*0.66,64,{windows:false});
+  s+=`<g fill="${FLAME}" opacity=".7"><circle cx="${w*0.22-40}" cy="${h*0.44}" r="12"/><circle cx="${w*0.22-24}" cy="${h*0.36}" r="14"/><circle cx="${w*0.22+30}" cy="${h*0.4}" r="12"/></g>`;
+  s+=raft(w*0.68,h*0.68,80,{canopy:false});
+  const a=figure({x:w*0.63,y:h*0.62,scale:12,facing:1,pal:PAL.c,base:POSE.sit,suit:{visor:'down',collar:true},pose:{}});
+  const k=figure({x:w*0.74,y:h*0.64,scale:12,facing:-1,pal:PAL.kid,base:POSE.sit,suit:{visor:'down',collar:true},pose:{kid:true}});
+  s+=a.svg+k.svg+arrow(w*0.42,h*0.3,w*0.6,h*0.3,{w:6,hl:11,hw:14});
+  return s;
+}
+
+/* ───────────── INSIDE R · Suit floats ───────────── */
+function tabAt(px){ return `<rect x="${f3(px[0]-4)}" y="${f3(px[1])}" width="8" height="14" rx="2" fill="${RED}" stroke="${INK}" stroke-width="1"/>`; }
+function scTab(w,h){
+  const fig=bust(w*0.46,52,28,{pal:PAL.a,pose:{hair:'short',nearArm:{to:[0.55,1.05],bend:1}},suit:VD});
+  const c=fig.px(fig.pts.chest);
+  let s=fig.svg+tabAt([c[0]+4,c[1]+6])+arrow(c[0]+22,c[1]-6,c[0]+22,c[1]+30,{w:4,hl:8,hw:10});
+  return s;
+}
+function scCollar(w,h){
+  const fig=bust(w*0.46,52,28,{pal:PAL.b,pose:{hair:'curly'},suit:{visor:'down',collar:true}});
+  let s=fig.svg;
+  const n=fig.px(fig.pts.neckTop);
+  s+=`<path d="M${f3(n[0]-32)} ${f3(n[1]-2)} l-8 -4 M${f3(n[0]-30)} ${f3(n[1]+10)} l-8 3 M${f3(n[0]+32)} ${f3(n[1]-2)} l8 -4 M${f3(n[0]+30)} ${f3(n[1]+10)} l8 3" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
+  return s;
+}
+function scLightWhistle(w,h){
+  let s=sea(0,h*0.78,w,h*0.22);
+  const fig=bust(w*0.46,52,28,{pal:PAL.c,pose:{hair:'bald'},suit:{visor:'down',collar:true}});
+  s=fig.svg+s;
+  const n=fig.px(fig.pts.neckTop);
+  s+=`<circle cx="${f3(n[0]+16)}" cy="${f3(n[1]+2)}" r="5" fill="#fff" stroke="${INK}" stroke-width="1.2"/><path d="M${f3(n[0]+16)} ${f3(n[1]-12)} v-6 M${f3(n[0]+26)} ${f3(n[1]-6)} l5 -4 M${f3(n[0]+28)} ${f3(n[1]+4)} h6" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>`;
+  s+=`<path d="M${f3(n[0]-18)} ${f3(n[1]+4)} q-6 14 2 26" stroke="${INK}" stroke-width="1.2" fill="none"/><rect x="${f3(n[0]-22)}" y="${f3(n[1]+28)}" width="14" height="8" rx="3" fill="${METAL}" stroke="${INK}" stroke-width="1.2"/>`;
+  return s;
+}
+function scHatchCollar(w,h){
+  let s=wallBg(w,h)+hatch(w*0.34,16,50,h-28,{open:true,outside:SEA});
+  const fig=figure({x:w*0.28,y:h*0.62,scale:14,facing:1,pal:PAL.d,base:POSE.stand,suit:{visor:'down',collar:true},pose:{hair:'bob',torso:15,head:20,nearArm:[-10,5],farArm:[-5,-15],nearLeg:[-140,-80,0],farLeg:[-165,-110,0]}});
+  s+=fig.svg+arrow(w*0.6,h*0.26,w*0.88,h*0.26,{w:5,hl:9,hw:12});
+  return s;
+}
+function scLinkArms(w,h){
+  let s=`<rect width="${w}" height="${h}" fill="${SKY}"/>`;
+  const a=figure({x:w*0.3,y:h*0.72,scale:16,facing:1,pal:PAL.e,base:POSE.stand,suit:{visor:'down',collar:true},pose:{hair:'bun',nearArm:[-30,10],farArm:[-120,-150]}});
+  const b=figure({x:w*0.72,y:h*0.75,scale:16,facing:-1,pal:PAL.f,base:POSE.stand,suit:{visor:'down',collar:true},pose:{hair:'curly',nearArm:[-30,10],farArm:[-120,-150]}});
+  s+=a.svg+b.svg+sea(0,h*0.62,w,h*0.38);
+  return s;
+}
+function scAdultTab(w,h){
+  const fig=bust(w*0.4,50,26,{pal:PAL.c,pose:{hair:'short',nearArm:{to:[0.55,1.05],bend:1}},suit:VD});
+  const c=fig.px(fig.pts.chest);
+  return fig.svg+tabAt([c[0]+4,c[1]+6])+arrow(c[0]+22,c[1]-6,c[0]+22,c[1]+28,{w:4,hl:8,hw:10})+numTab(w-24,8,'1');
+}
+function scChildTab(w,h){
+  const kid=bust(w*0.7,70,22,{pal:PAL.kid2,pose:{kid:true,hair:'curly'},f:-1,suit:VD});
+  const kc=kid.px(kid.pts.chest);
+  const ax=w*0.3, ay=50+(2.15+0.48)*24;
+  const t=toHU(ax,ay,24,1,[kc[0]+2,kc[1]+4]);
+  const adult=bust(ax,50,24,{pal:PAL.c,pose:{hair:'short',head:-10,nearArm:{to:t,bend:1}},suit:{visor:'down',collar:true}});
+  return kid.svg+adult.svg+tabAt([kc[0]+2,kc[1]+4])+arrow(kc[0]+20,kc[1]-2,kc[0]+20,kc[1]+26,{w:4,hl:8,hw:10})+numTab(w-24,8,'2');
+}
+function scHoldRing(w,h){
+  let s=`<rect width="${w}" height="${h}" fill="${SKY}"/>`;
+  const kid=figure({x:w*0.66,y:h*0.78,scale:15,facing:-1,pal:PAL.kid,base:POSE.stand,suit:{visor:'down',collar:true},pose:{kid:true,hair:'short',nearArm:[-40,-10],farArm:[-140,-170]},overlay:p=>harness(p)});
+  const kb=kid.px(kid.pts.belly);
+  const ax=w*0.28, ay=h*0.74, as_=16;
+  const t=toHU(ax,ay,as_,1,[kb[0]-6,kb[1]-4]);
+  const adult=figure({x:ax,y:ay,scale:as_,facing:1,pal:PAL.e,base:POSE.stand,suit:{visor:'down',collar:true},pose:{hair:'bun',nearArm:{to:t,bend:1},farArm:[-120,-150]}});
+  s+=kid.svg+adult.svg+sea(0,h*0.66,w,h*0.34);
+  s+=`<circle cx="${f3(kb[0]-6)}" cy="${f3(kb[1]-4)}" r="9" fill="none" stroke="${RED}" stroke-width="2"/>`;
+  return s;
+}
+
+/* ───────────── INSIDE R · Rafts & rescue ───────────── */
+function scCapsuleFloats(w,h){
+  let s=sky(w,h)+sea(0,h*0.62,w,h*0.38);
+  s+=capsule(w*0.5,h*0.7,84,{windows:true});
+  s+=`<circle cx="${w*0.5-8}" cy="${h*0.7-62}" r="2.4" fill="${INK}"/><circle cx="${w*0.5+9}" cy="${h*0.7-62}" r="2.4" fill="${INK}"/>`;
+  s+=okBadge(w-22,22);
+  return s;
+}
+function scKnock(w,h){
+  let s=sky(w,h)+sea(0,h*0.62,w,h*0.38);
+  s+=capsule(w*0.3,h*0.7,84,{windows:false,hatchA:true});
+  s+=boat(w*0.56,h*0.62,64);
+  const fig=figure({x:w*0.78,y:h*0.6,scale:9,facing:-1,pal:PAL.f,base:POSE.stand,pose:{nearArm:[-30,-10]}});
+  s+=fig.svg;
+  const hx=w*0.3-84*0.5*0.62, hy=h*0.7-84*0.5;
+  s+=`<circle cx="${f3(hx+18)}" cy="${f3(hy)}" r="6" fill="${PAL.f.skin}" stroke="${INK}" stroke-width="1.2"/><path d="M${f3(hx+8)} ${f3(hy-10)} l-4 -4 M${f3(hx+4)} ${f3(hy)} h-6 M${f3(hx+8)} ${f3(hy+10)} l-4 4" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
+  return s;
+}
+function scHoist(w,h){
+  let s=sky(w,h)+sea(0,h*0.78,w,h*0.22);
+  s+=`<rect x="${w*0.55}" y="${h*0.5}" width="${w*0.5}" height="${h*0.3}" fill="${SEAT_SH}" stroke="${INK}" stroke-width="1.4"/><rect x="${w*0.62}" y="${h*0.34}" width="${w*0.2}" height="${h*0.16}" fill="${SEAT}" stroke="${INK}" stroke-width="1.2"/>`;
+  s+=`<path d="M${w*0.7} ${h*0.34} L${w*0.7} 8 L${w*0.3} 8 L${w*0.3} 20" stroke="${INK}" stroke-width="2.4" fill="none"/>`;
+  s+=capsule(w*0.3,h*0.62,64,{windows:false});
+  s+=`<path d="M${w*0.3} 20 l-20 12 M${w*0.3} 20 l20 12" stroke="${INK}" stroke-width="1.4"/>`;
+  s+=arrow(w*0.12,h*0.7,w*0.12,h*0.3,{w:5,hl:9,hw:12});
+  return s;
+}
+function scRaftCord(w,h){
+  let s=wallBg(w,h)+hatch(w*0.5,14,52,h-26,{open:true,outside:SEA});
+  const fig=figure({x:w*0.22,y:h-2,scale:15,facing:1,pal:PAL.b,base:POSE.stand,suit:{visor:'down',collar:true},pose:{hair:'curly',nearArm:[-30,-5],farArm:[-40,-20]}});
+  s+=fig.svg;
+  const hp=fig.px(fig.pts.nearHand);
+  s+=`<rect x="${f3(hp[0]+2)}" y="${f3(hp[1]-14)}" width="26" height="18" rx="3" fill="${RAFT}" stroke="${INK}" stroke-width="1.2"/><path d="M${f3(hp[0]+28)} ${f3(hp[1]-4)} q10 4 8 16" stroke="${INK}" stroke-width="1.4" fill="none"/><circle cx="${f3(hp[0]+36)}" cy="${f3(hp[1]+14)}" r="3" fill="${RED}"/>`;
+  s+=arrow(hp[0]+44,hp[1]+2,hp[0]+66,hp[1]+2,{w:4,hl:8,hw:10});
+  return s;
+}
+function scRaftIn(w,h){
+  let s=sky(w,h)+sea(0,h*0.6,w,h*0.4);
+  s+=raft(w*0.5,h*0.68,120,{canopy:true});
+  const a=figure({x:w*0.4,y:h*0.62,scale:12,facing:1,pal:PAL.a,base:POSE.sit,suit:{visor:'down',collar:true},pose:{}});
+  const k=figure({x:w*0.58,y:h*0.64,scale:12,facing:1,pal:PAL.kid,base:POSE.sit,suit:{visor:'down',collar:true},pose:{kid:true}});
+  const c=figure({x:w*0.9,y:h*0.7,scale:12,facing:-1,pal:PAL.d,base:POSE.stand,suit:{visor:'down',collar:true},pose:{torso:50,nearArm:[100,60],farArm:[120,80]}});
+  s+=a.svg+k.svg+c.svg+arrow(w*0.9,h*0.3,w*0.72,h*0.42,{w:4,hl:8,hw:10});
+  return s;
+}
+function scSignal(w,h){
+  let s=sky(w,h)+sea(0,h*0.66,w,h*0.34);
+  s+=raft(w*0.34,h*0.72,90,{});
+  const fig=figure({x:w*0.32,y:h*0.66,scale:12,facing:1,pal:PAL.e,base:POSE.sit,suit:{visor:'down',collar:true},pose:{nearArm:[40,70],farArm:[-70,-20]}});
+  s+=fig.svg;
+  const hp=fig.px(fig.pts.nearHand);
+  s+=`<rect x="${f3(hp[0]-5)}" y="${f3(hp[1]-8)}" width="10" height="10" fill="#fff" stroke="${INK}" stroke-width="1.2"/>`;
+  s+=`<path d="M${f3(hp[0]+8)} ${f3(hp[1]-6)} L${w*0.7} 26 M${f3(hp[0]+8)} ${f3(hp[1]-2)} L${w*0.74} 34" stroke="${FLAME_Y}" stroke-width="2" stroke-dasharray="4 3"/>`;
+  s+=heli(w*0.8,24,0.7);
+  return s;
+}
+function scLandTip(w,h){
+  let s=sky(w,h,h*0.7);
+  s+=`<g transform="rotate(72 ${w*0.5} ${h*0.6})">${capsule(w*0.5,h*0.6+30,70,{windows:false})}</g>`;
+  s+=`<path d="M${w*0.2} ${h*0.5} q5 -10 10 0 M${w*0.78} ${h*0.4} q5 -10 10 0" stroke="${INK}" stroke-width="1.6" fill="none"/>`;
+  s+=okBadge(w-22,22);
+  return s;
+}
+function scWaitOpen(w,h){
+  let s=sky(w,h,h*0.82);
+  const {svg,fig}=supineFig(w*0.42,h*0.66,18,{pal:PAL.c,pose:{hair:'bald'},overlay:p=>harness(p)});
+  s+=svg;
+  const helper=figure({x:w*0.86,y:h*0.82,scale:14,facing:-1,pal:PAL.f,base:POSE.stand,pose:{hair:'short',nearArm:[-40,-20],farArm:[-140,-160]}});
+  s+=helper.svg+arrow(w*0.74,h*0.5,w*0.62,h*0.56,{w:4,hl:8,hw:10});
+  return s;
+}
+function scChairOut(w,h){
+  let s=sky(w,h,h*0.84);
+  s+=heli(w*0.78,26,0.6);
+  const st=seat(w*0.36,h*0.7,13,1);
+  const fig=figure({x:w*0.36,y:h*0.7,scale:13,facing:1,pal:PAL.b,base:POSE.sit,suit:VU,pose:{hair:'curly',nearArm:[-40,-20],farArm:[-60,-30]}});
+  s+=st.back+fig.svg;
+  const carrier=figure({x:w*0.66,y:h*0.84,scale:14,facing:1,pal:PAL.d,base:POSE.stand,pose:{hair:'bob',nearArm:[-150,-200],farArm:[-160,-210]}});
+  s+=carrier.svg;
+  return s;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LAYOUT
+   ═══════════════════════════════════════════════════════════════════════════ */
+function header(H){
+  let s=`<text class="h-code" transform="translate(524 34) rotate(90)" font-size="21" fill="${INK}">◆ R2</text>`;
+  s+=`<text class="h-model" transform="translate(518 98) rotate(90)" font-size="50" fill="${INK}">ORBITER-7/9</text>`;
+  s+=`<text class="h-code" x="502" y="${H-124}" font-size="18" fill="${INK}">7E</text><text class="h-code" x="502" y="${H-100}" font-size="18" fill="${INK}">7X</text><text class="h-code" x="502" y="${H-76}" font-size="18" fill="${INK}">LEO</text>`;
+  return s;
+}
+function footer(W,H,code){
+  return label(38,H-14,'Copyright © 2026 Wcislo Safety Graphics Inc.  All Rights Reserved.  Hecho con cariño en las montañas.',{size:7.5})+label(20,H-14,code,{size:4.5});
+}
+
+function buildFront(){
+  const W=600,H=1280, X=30, IW=446;
+  let s=`<rect width="${W}" height="${H}" fill="${YEL}"/>`;
+
+  /* S1 · Before launch */
+  s+=sect(18,18,470,332);
+  let r=tileRow(X,32,IW,[{tile:ICON.suitCheck()},{tile:ICON.walkway()},{tile:ICON.slidewire()},{forbid:ICON.noLoose()}]);
+  s+=r.svg+caption(X,r.bottom+20,'Before launch','Antes del despegue');
+  s+=panel(X,176,140,160,scSuitCheck,{say:['Suit check: it puffs up, then relaxes. Thumbs up.','Prueba del traje: se infla, luego se afloja. Pulgar arriba.']});
+  s+=panel(176,176,148,160,scWalkway,{say:['Walk the bridge to the capsule. Hold the rail.','Cruza el puente hasta la cápsula. Agárrate del barandal.']});
+  s+=panel(330,176,146,160,scSlidewire,{say:['Trouble on the pad? Run to the baskets and ride the wire down to the bunker.','¿Problema en la plataforma? Corre a las canastas y baja por el cable hasta el búnker.']});
+
+  /* S2 · Launch & landing */
+  s+=sect(18,360,470,460);
+  r=tileRow(X,374,IW,[{tile:ICON.pad()},{tile:ICON.liftoff()},{tile:ICON.landing()},{tile:ICON.belt()}]);
+  s+=r.svg+caption(X,r.bottom+20,'Launch &amp; landing','Despegue y aterrizaje');
+  s+=panel(X,516,220,150,scLieBack,{say:['Lie back. Knees up, feet on the rest. The rocket points at the sky, so you do too.','Recuéstate. Rodillas arriba, pies en el apoyo. El cohete apunta al cielo, y tú también.']});
+  s+=panel(256,516,220,150,scHarness,{say:['Five straps, one buckle. Pull them tight.','Cinco correas, una hebilla. Ajústalas bien.']});
+  s+=panel(X,676,140,130,scHose,{say:['Plug your suit hose into the seat. That is your air.','Conecta la manguera del traje al asiento. Ese es tu aire.']});
+  s+=panel(176,676,148,130,scVisor,{say:['Visor down. Twist until it clicks.','Visor abajo. Gira hasta que haga clic.']});
+  s+=panel(330,676,146,130,scHeavy,{say:['You will feel heavy — like three of you. Relax and breathe.','Te sentirás pesado — como tres de ti. Relájate y respira.']});
+
+  /* S3 · Cabin pressure */
+  s+=sect(18,830,470,316);
+  r=tileRow(X,844,IW,[{tile:ICON.suitPuff()},{tile:ICON.belt()},{forbid:ICON.visorUp()}]);
+  s+=r.svg+caption(r.endX+16,868,'If the cabin loses air','Si la cabina pierde aire');
+  s+=panel(X,932,107,200,scVisorLock,{num:1,say:['Visor down and locked.','Visor abajo y trabado.']});
+  s+=panel(143,932,107,200,scSuitPuff,{num:2,say:['Your suit puffs up by itself. That is normal — it is doing its job.','Tu traje se infla solo. Es normal — está haciendo su trabajo.']});
+  s+=panel(256,932,107,200,scChildVisor,{num:3,say:["Check your child's visor.",'Revisa el visor de tu peque.']});
+  s+=panel(369,932,107,200,scStayStrapped,{num:4,say:['Stay strapped in. The crew will fix it.','Quédate abrochado. La tripulación lo arregla.']});
+
+  s+=caption(X,1186,'Please read before departure. Keep this card in the seat pocket.','Lea antes de partir. Deje esta tarjeta en el bolsillo del asiento.',{size:8.5});
+  s+=header(H)+footer(W,H,'PX9');
+  return `<svg class="card" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Orbiter-7/9 passenger safety card, front panel">${s}</svg>`;
+}
+
+function buildInsideL(){
+  const W=600,H=1280,X=30,IW=540;
+  let s=`<rect width="${W}" height="${H}" fill="${YEL}"/>`;
+  /* In orbit */
+  s+=sect(18,18,564,314);
+  let r=tileRow(X,32,IW,[{tile:ICON.floatMan()},{tile:ICON.rail()},{forbid:ICON.noLoose()}]);
+  s+=r.svg+caption(r.endX+18,58,'In orbit','En órbita',{size:12});
+  s+=panel(X,124,176,190,scGreenLight,{say:['Green light? Now you may unbuckle.','¿Luz verde? Ahora puedes desabrocharte.']});
+  s+=panel(212,124,176,190,scFloats,{say:['Everything floats. Pockets and Velcro.','Todo flota. Bolsillos y velcro.']});
+  s+=panel(394,124,176,190,scRails,{say:['Move hand over hand along the rails. Feet in the loops.','Avanza mano a mano por los rieles. Pies en las presillas.']});
+  /* Brace */
+  s+=sect(18,342,564,444);
+  r=tileRow(X,356,IW,[{tile:ICON.splash()},{tile:ICON.landLand()},{tile:ICON.belt()}]);
+  s+=r.svg+caption(r.endX+18,382,'Brace for landing','Posición de impacto',{size:12});
+  s+=panel(X,442,267,210,scBraceAdult,{say:['Head back. Arms crossed, hold your straps. Feet on the rest.','Cabeza atrás. Brazos cruzados, sujeta tus correas. Pies en el apoyo.']});
+  s+=panel(303,442,267,210,scBraceChild,{say:['Your child too. Your hand on their chest.','Tu peque también. Tu mano en su pecho.']});
+  s+=panel(X,662,540,110,scQuiet,{say:['Mouth closed, tongue behind your teeth. No talking until you stop.','Boca cerrada, lengua detrás de los dientes. Sin hablar hasta detenerse.']});
+  /* Launch escape */
+  s+=sect(18,796,564,434);
+  r=tileRow(X,810,IW,[{tile:ICON.capAway()},{tile:ICON.chutes()},{tile:ICON.belt()}]);
+  s+=r.svg+caption(r.endX+18,836,'Launch escape — automatic','Escape de emergencia — automático',{size:12});
+  s+=panel(X,896,176,190,scAbort1,{num:1,say:['Rocket trouble? The capsule jumps away by itself.','¿Problema con el cohete? La cápsula salta sola.']});
+  s+=panel(212,896,176,190,scAbort2,{num:2,say:['Parachutes open by themselves.','Los paracaídas se abren solos.']});
+  s+=panel(394,896,176,190,scAbort3,{num:3,say:['Splash. You did nothing — perfect.','Splash. No hiciste nada — perfecto.']});
+  s+=panel(X,1096,540,120,scWaitCrew,{num:4,say:['Stay strapped in until the crew says.','Quédate abrochado hasta que lo diga la tripulación.']});
+  s+=footer(W,H,'GHS');
+  return `<svg class="card" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Inside panel 1: in orbit, brace, launch escape">${s}</svg>`;
+}
+
+function buildInsideC(){
+  const W=600,H=1280,X=30,IW=540;
+  let s=`<rect width="${W}" height="${H}" fill="${YEL}"/>`;
+  s+=sect(18,18,564,1110);
+  s+=tile(X,32,84,ICON.exitRun(),{fill:OKG,stroke:OKG});
+  s+=caption(128,60,'Emergency exits','Salidas de emergencia',{size:12});
+  s+=forbid(396,32,66,ICON.noLoose())+forbid(478,32,66,ICON.noFlame());
+  s+=label(396,116,'Leave everything.  ·  Déjalo todo.',{size:8.5,weight:700});
+  s+=panel(X,136,540,260,scExitMap,{bg:SKY,say:['Two ways out. A: the side hatches. B: the top hatch.','Dos salidas. A: las escotillas laterales. B: la escotilla superior.']});
+  s+=panel(X,406,540,130,scLookOutside,{say:['Look outside first. Fire, orange fog, or water above the hatch? Do not open. Wait for the crew.','Mira afuera primero. ¿Fuego, niebla naranja o agua sobre la escotilla? No abras. Espera a la tripulación.']});
+  /* A */
+  s+=bigLetter(X,596,'A','#2F5D8A')+okBadge(X+16,626);
+  s+=panel(76,550,94,180,scA1,{num:1,say:['Look out the window. Clear? OK.','Mira por la ventana. ¿Despejado? OK.']});
+  s+=panel(176,550,94,180,scA2,{num:2,say:['Pull the handle.','Jala la manija.']});
+  s+=panel(276,550,94,180,scA3,{num:3,say:['Push the hatch out.','Empuja la escotilla hacia afuera.']});
+  s+=panel(376,550,94,180,scA4,{num:4,say:['Climb through. Feet first is fine.','Pasa por la escotilla. Con los pies primero está bien.']});
+  s+=panel(476,550,94,180,scA5,{num:5,say:['Onto the raft. Away from the capsule.','Sube a la balsa. Aléjate de la cápsula.']});
+  /* B */
+  s+=bigLetter(X,786,'B','#6B3F8A')+okBadge(X+16,816);
+  s+=panel(76,740,118,180,scB1,{num:1,say:['Turn the wheel.','Gira la rueda.']});
+  s+=panel(200,740,118,180,scB2,{num:2,say:['Swing the hatch open.','Abre la escotilla.']});
+  s+=panel(324,740,118,180,scB3,{num:3,say:['Climb up the ladder.','Sube por la escalera.']});
+  s+=panel(448,740,118,180,scB4,{num:4,say:['Sit on top. Wave to the boat.','Siéntate arriba. Saluda al bote.']});
+  s+=panel(X,940,540,170,scMoveAway,{say:['Move away from the capsule — its fuel makes orange fog you must not breathe.','Aléjate de la cápsula — su combustible hace una niebla naranja que no debes respirar.']});
+  s+=footer(W,H,'GHS');
+  return `<svg class="card" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Inside panel 2: emergency exits">${s}</svg>`;
+}
+
+function buildInsideR(){
+  const W=600,H=1280,X=30,IW=540;
+  let s=`<rect width="${W}" height="${H}" fill="${YEL}"/>`;
+  /* Suit floats */
+  s+=sect(18,18,564,470);
+  let r=tileRow(X,32,IW,[{tile:ICON.collar()},{forbid:ICON.collar()}]);
+  s+=r.svg+caption(r.endX+18,58,'Your suit floats','Tu traje flota',{size:12})+label(r.endX+18,96,'Not inside the capsule  ·  No dentro de la cápsula',{size:8.5,weight:700});
+  const ws=[30,139,248,357,466];
+  s+=panel(ws[0],124,103,190,scTab,{num:1,say:['Pull the red tab.','Jala la lengüeta roja.']});
+  s+=panel(ws[1],124,103,190,scCollar,{num:2,say:['The collar fills with air.','El cuello se llena de aire.']});
+  s+=panel(ws[2],124,103,190,scLightWhistle,{num:3,say:['Light and whistle turn on in the water.','La luz y el silbato se activan en el agua.']});
+  s+=panel(ws[3],124,103,190,scHatchCollar,{num:4,say:['Out through the hatch.','Sal por la escotilla.']});
+  s+=panel(ws[4],124,103,190,scLinkArms,{num:5,say:['In the water, link arms. Stay together.','En el agua, enlaza los brazos. Manténganse juntos.']});
+  s+=label(X,334,'Adult &amp; child  ·  Adulto y niño',{size:8.5,weight:700});
+  s+=panel(X,342,176,132,scAdultTab,{say:['Your tab first.','Tu lengüeta primero.']});
+  s+=panel(212,342,176,132,scChildTab,{say:["Then your child's.",'Luego la de tu peque.']});
+  s+=panel(394,342,176,132,scHoldRing,{say:['Hold the ring on their harness.','Sujeta el aro de su arnés.']});
+  /* Rafts & rescue */
+  s+=sect(18,498,564,674);
+  r=tileRow(X,512,IW,[{tile:ICON.raftIcon()},{tile:ICON.splash()}]);
+  s+=r.svg+caption(r.endX+18,538,'Rafts &amp; rescue','Balsas y rescate',{size:12});
+  s+=panel(X,598,176,180,scCapsuleFloats,{num:1,say:['The capsule floats. Inside is the safest place.','La cápsula flota. Adentro es el lugar más seguro.']});
+  s+=panel(212,598,176,180,scKnock,{num:2,say:['Boats come. Wait for the knock on the hatch.','Vienen botes. Espera el toque en la escotilla.']});
+  s+=panel(394,598,176,180,scHoist,{num:3,say:['Lifted onto the ship, capsule and all.','Te suben al barco, cápsula y todo.']});
+  s+=panel(X,788,176,180,scRaftCord,{num:4,say:["Must leave? Pull the raft's cord.",'¿Hay que salir? Jala el cordón de la balsa.']});
+  s+=panel(212,788,176,180,scRaftIn,{num:5,say:['Climb in. Stay together.','Súbete. Manténganse juntos.']});
+  s+=panel(394,788,176,180,scSignal,{num:6,say:['Mirror, light, whistle. Helicopters are looking for you.','Espejo, luz, silbato. Los helicópteros te buscan.']});
+  s+=label(X,988,'Land landing  ·  Aterrizaje en tierra',{size:8.5,weight:700});
+  s+=panel(X,996,176,164,scLandTip,{say:['On land the capsule may tip over. That is fine.','En tierra la cápsula puede volcarse. Está bien.']});
+  s+=panel(212,996,176,164,scWaitOpen,{say:['Stay strapped in until someone opens the hatch.','Quédate abrochado hasta que alguien abra la escotilla.']});
+  s+=panel(394,996,176,164,scChairOut,{say:['Carried out in a chair. Your legs forgot how to walk — they will remember.','Te sacan en una silla. Tus piernas olvidaron caminar — lo recordarán.']});
+  s+=footer(W,H,'GHS');
+  return `<svg class="card" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Inside panel 3: suit flotation, rafts and rescue">${s}</svg>`;
+}
+
+document.getElementById('front').innerHTML=buildFront();
+document.getElementById('inside').innerHTML=buildInsideL()+buildInsideC()+buildInsideR();
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BEHAVIOUR — language, sound, tap-to-read, fold dots
+   ═══════════════════════════════════════════════════════════════════════════ */
+(function(){
+  const ro=document.getElementById('ro'), snd=document.getElementById('snd'), sndLabel=document.getElementById('snd-label');
+  const langBtns=[...document.querySelectorAll('.seg [data-lang]')];
+  const T={en:{idle:'Tap a picture.',on:'Sound on',off:'Sound off',dots:'Inside panel'},es:{idle:'Toca un dibujo.',on:'Sonido activado',off:'Sonido apagado',dots:'Panel interior'}};
+  let lang='en', sound=false, current=null;
+  try{ lang=localStorage.getItem('sc-lang')||'en'; sound=localStorage.getItem('sc-sound')==='1'; }catch(e){}
+  const canSpeak='speechSynthesis' in window;
+  if(!canSpeak){ snd.hidden=true; sound=false; }
+  function save(){ try{ localStorage.setItem('sc-lang',lang); localStorage.setItem('sc-sound',sound?'1':'0'); }catch(e){} }
+  function render(){
+    langBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+    snd.setAttribute('aria-pressed',String(sound)); sndLabel.textContent=sound?T[lang].on:T[lang].off;
+    snd.querySelector('.snd-wave').style.opacity=sound?1:0.35;
+    document.documentElement.lang=lang;
+    if(current){ ro.textContent=current.dataset[lang]; ro.classList.remove('quiet'); } else { ro.textContent=T[lang].idle; ro.classList.add('quiet'); }
+  }
+  function speak(text){
+    if(!sound||!canSpeak) return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text); u.lang=lang==='es'?'es-419':'en-US'; u.rate=0.95;
+    const voices=speechSynthesis.getVoices(); const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang)); if(v) u.voice=v;
+    speechSynthesis.speak(u);
+  }
+  function activate(g){
+    if(!g.dataset.en) return;
+    document.querySelectorAll('.panel.is-on').forEach(x=>x.classList.remove('is-on')); g.classList.add('is-on');
+    current=g; render(); speak(g.dataset[lang]);
+  }
+  langBtns.forEach(b=>b.addEventListener('click',()=>{ lang=b.dataset.lang; save(); render(); if(current) speak(current.dataset[lang]); }));
+  snd.addEventListener('click',()=>{ sound=!sound; save(); render(); if(!sound&&canSpeak) speechSynthesis.cancel(); else if(current) speak(current.dataset[lang]); });
+  document.querySelectorAll('.panel').forEach(g=>{
+    g.addEventListener('click',()=>activate(g));
+    g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); activate(g);} });
+  });
+  /* fold dots for the inside spread */
+  const inside=document.getElementById('inside'), dots=document.getElementById('dots');
+  const faces=[...inside.querySelectorAll('svg')];
+  faces.forEach((f,i)=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','tab'); b.setAttribute('aria-label',T[lang].dots+' '+(i+1)); b.setAttribute('aria-current',String(i===0));
+    b.addEventListener('click',()=>inside.scrollTo({left:f.offsetLeft-inside.offsetLeft,behavior:'smooth'})); dots.appendChild(b); });
+  inside.addEventListener('scroll',()=>{ const i=Math.round(inside.scrollLeft/inside.clientWidth); [...dots.children].forEach((d,j)=>d.setAttribute('aria-current',String(j===i))); },{passive:true});
+  render();
+})();
+</script>
+
+</body></html>

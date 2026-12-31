@@ -1,25 +1,5 @@
+# The new site ("One Line"). Headers and redirects are written by the build.
+# The old Eleventy site is still in this repo. To go back, restore the old version of this file.
 [build]
-  command = "npx @11ty/eleventy"
-  publish = "_site"
-
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Frame-Options = "DENY"
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-
-[[headers]]
-  for = "/css/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-
-[[headers]]
-  for = "/js/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-
-[[headers]]
-  for = "/assets/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
+  command = "node one-line/src/build.mjs --site"
+  publish = "one-line/dist-site"
